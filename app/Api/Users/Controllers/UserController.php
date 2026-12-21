@@ -187,6 +187,53 @@ class UserController
         ]);
     }
 
+    /**
+     * @OA\Put(
+     *     path="/users/{user}",
+     *     operationId="userUpdate",
+     *     summary="Update a user (yourself, or any user as admin)",
+     *     tags={"Users"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="user",
+     *         in="path",
+     *         required=true,
+     *         description="User ID",
+     *
+     *         @OA\Schema(type="string", format="uuid")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="name", type="string", maxLength=255),
+     *             @OA\Property(property="email", type="string", format="email", maxLength=255),
+     *             @OA\Property(property="password", type="string"),
+     *             @OA\Property(property="password_confirmation", type="string"),
+     *             @OA\Property(property="current_password", type="string", description="Required with password"),
+     *             @OA\Property(property="role", type="string", enum={"user","admin","super_admin"}, description="Admins only; super_admin only for super admins")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="User updated successfully",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", ref="#/components/schemas/User")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=404, description="User not found", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse"))
+     * )
+     */
     public function update(UpdateUserRequest $request, User $user): JsonResponse
     {
         $this->authorize('update', $user);
@@ -196,6 +243,40 @@ class UserController
         return ApiResponse::success(new UserResource($user), 'User updated successfully.');
     }
 
+    /**
+     * @OA\Put(
+     *     path="/users/change-password",
+     *     operationId="userChangePassword",
+     *     summary="Change the password; all tokens of the account are revoked",
+     *     tags={"Users"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"current_password","new_password","new_password_confirmation"},
+     *
+     *             @OA\Property(property="current_password", type="string"),
+     *             @OA\Property(property="new_password", type="string"),
+     *             @OA\Property(property="new_password_confirmation", type="string")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Password changed successfully",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse"))
+     * )
+     */
     public function changePassword(ChangePasswordRequest $request): JsonResponse
     {
         $this->userService->changePassword($request->user(), $request->validated('new_password'));

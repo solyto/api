@@ -198,16 +198,25 @@ in addition to `data` (pinned by `tests/Unit/ClientContractTest.php`).
 
 ## 2. OpenAPI annotations
 
-The spec is generated from `@OA` docblocks on every action (268 operations)
-and `@OA\Schema` on 64 of 68 resources. `tests/Unit/OpenApiSpecTest.php`
-checks every documented path (server URL + operation path) against the
-route table; `OPENAPI_KNOWN_DRIFT` is empty and must stay empty (rule 2.2).
+The spec is generated from `@OA` docblocks on every action (347 operations)
+and `@OA\Schema` on 64 of 68 resources. It is built by L5-Swagger
+(`php artisan l5-swagger:generate`); L5-Swagger's own default analyser reads
+attributes only, so `App\OpenApi\DocBlockConfigFactory` (bound in
+`AppServiceProvider`) gives it the docblock analyser — not
+`config/l5-swagger.php`, where an object breaks `config:cache`.
+`tests/Unit/OpenApiSpecTest.php` builds the spec through that same path and
+fails on any swagger-php warning or failed validation, on a missing or
+duplicate `operationId` (rule 2.5), on a documented operation without a
+route (`OPENAPI_KNOWN_DRIFT`, rule 2.2) and on an `/api/v1` route without an
+operation (`OPENAPI_UNDOCUMENTED_ROUTES`, rule 2.2). At runtime the spec is
+read through `App\Shared\Services\OpenApiSpecService`, which builds
+`storage/api-docs/api-docs.json` on first use when it is missing.
 
 ### 2.1 Operation paths are relative to `@OA\Server`
 
 `app/OpenApi/OpenApiSpec.php:12` declares `@OA\Server(url="/api/v1")`, so
 operation paths carry no prefix: `path="/todos"`, never `/api/todos` or
-`/v1/todos` (those generate `/api/v1/api/…` and `/api/v1/v1/…`). All 268
+`/v1/todos` (those generate `/api/v1/api/…` and `/api/v1/v1/…`). All
 operations follow this since OQ-1 was decided (2026-10-13), and
 `OpenApiSpecTest` prepends the server URL instead of normalising prefixes.
 
@@ -233,7 +242,21 @@ The constant stays, empty, so a new drift fails the test. (The empty
 owner decision, 2026-10-14.) `OpenApiSpecTest` compares
 the drift exactly, so a new drift and a silently fixed one both fail.
 
-Check: `OPENAPI_KNOWN_DRIFT` length = 0.
+The other direction holds too: every `/api/v1` route has an operation with
+the same method and path. `HEAD` (added to every `GET`) and `PATCH` on a
+route that also answers `PUT` (`apiResource` updates) are not documented
+separately. A route that stays out of the spec on purpose is listed in
+`OPENAPI_UNDOCUMENTED_ROUTES` with the reason; today that is only the CORS
+preflight `OPTIONS libraries/covers/{type}/{fileName}`. The 19 routes found
+missing when the check was added (passkeys, `health`, export, password
+reset/change, `PUT users/{user}`, calendar and shortcut order, calendar
+delete, plant cover) were documented in job `vig` (2026-12-21); two of them
+(`DELETE libraries/plants/{plant}`, `DELETE shortcuts/{shortcut}`) had an
+annotation on the wrong method that a newer docblock above it had orphaned.
+An `@OA` block belongs directly above the action it documents.
+
+Check: `OPENAPI_KNOWN_DRIFT` length = 0; `OPENAPI_UNDOCUMENTED_ROUTES` holds
+only routes that are not API actions.
 
 ### 2.3 Responses reference the envelope, never redefine it
 
@@ -275,14 +298,14 @@ Check: `grep -rn 'response=422, description="Validation error"' app/Api/*/Contro
 
 ### 2.5 `operationId` is `<resource><Action>`, unique
 
-Duplicate `operationId`s are invalid OpenAPI and break generated clients.
-`search` appears 4× (`LibraryBookController.php:357`, `LibraryMovieController.php:387`,
-`LibraryGameController.php:257`, `LibraryMusicController.php:396`) and
-`import` 5× (`…BookController:398`, `MovieController:331`, `GameController:307`,
-`MusicController:446`, `RecipeController:247`). Everything else follows
-`todoStore`, `listLibraryBooks`, `timeTrackingEntryDestroy`.
+Duplicate `operationId`s are invalid OpenAPI and break generated clients
+(and the MCP tools generated from the spec). Every operation has one and
+none repeats; operations follow `todoStore`, `listLibraryBooks`,
+`timeTrackingEntryDestroy` — a new one matches the file it is in.
 
-Check: `grep -rhoE 'operationId="[^"]+"' app/Api | sort | uniq -d` → empty.
+Check: `OpenApiSpecTest` (“gives every operation a unique operationId”)
+fails on a missing or duplicate id; swagger-php's own validation
+(“builds a valid spec …”) reports duplicates too.
 
 ### 2.6 Rules, request-body annotation and resource schema change in the same commit
 

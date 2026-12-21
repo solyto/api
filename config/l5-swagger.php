@@ -123,9 +123,8 @@ return [
             ],
 
             /**
-             * analyser: defaults to \OpenApi\StaticAnalyser .
-             *
-             * @see \OpenApi\scan
+             * analyser: null means docblocks + attributes, set by App\OpenApi\DocBlockConfigFactory
+             * (an object here would break config:cache).
              */
             'analyser' => null,
 

@@ -12,6 +12,42 @@ use Illuminate\Support\Facades\Storage;
 
 class ExportController
 {
+    /**
+     * @OA\Post(
+     *     path="/export",
+     *     operationId="exportStore",
+     *     summary="Start a data export (once every 24 hours)",
+     *     tags={"Export"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=false,
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="features", type="array", description="Defaults to all features", @OA\Items(type="string", enum={"todos","notes","calendars","contacts","feeds","links","music","books","games","recipes","quotes","checkIn","timeTracking","financesIncome","financesWealth"}))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=201,
+     *         description="Export started",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="id", type="integer"),
+     *                 @OA\Property(property="status", type="string"),
+     *                 @OA\Property(property="features", type="array", @OA\Items(type="string"))
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=422, description="Empty or unknown features", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=429, description="An export was started in the last 24 hours; errors contains export_rate_limited", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
+     * )
+     */
     public function store(Request $request): JsonResponse
     {
         $features = $request->input('features', ExportService::FEATURES);
@@ -59,6 +95,33 @@ class ExportController
         ], 'Export started.', 201);
     }
 
+    /**
+     * @OA\Get(
+     *     path="/export/status",
+     *     operationId="exportStatus",
+     *     summary="Get the status of the latest export",
+     *     tags={"Export"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Latest export, or null when there is none",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", type="object", nullable=true,
+     *                 @OA\Property(property="id", type="integer"),
+     *                 @OA\Property(property="status", type="string", enum={"pending","in_progress","completed","failed"}),
+     *                 @OA\Property(property="features", type="array", @OA\Items(type="string")),
+     *                 @OA\Property(property="created_at", type="string", format="date-time"),
+     *                 @OA\Property(property="expires_at", type="string", format="date-time", description="Completed exports only"),
+     *                 @OA\Property(property="is_expired", type="boolean", description="Completed exports only")
+     *             )
+     *         )
+     *     )
+     * )
+     */
     public function status(Request $request): JsonResponse
     {
         $latest = ExportJob::forUser($request->user()->id)
@@ -89,6 +152,35 @@ class ExportController
         return ApiResponse::success($data, 'Export status.');
     }
 
+    /**
+     * @OA\Get(
+     *     path="/export/{id}/download",
+     *     operationId="exportDownload",
+     *     summary="Download a completed export as a zip file",
+     *     tags={"Export"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="Export ID",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="The export archive",
+     *
+     *         @OA\MediaType(mediaType="application/zip", @OA\Schema(type="string", format="binary"))
+     *     ),
+     *
+     *     @OA\Response(response=400, description="Export is not ready yet", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=404, description="Export or its file not found", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=410, description="Export has expired", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
+     * )
+     */
     public function download(Request $request, int $id)
     {
         $job = ExportJob::forUser($request->user()->id)->find($id);

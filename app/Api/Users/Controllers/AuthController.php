@@ -430,6 +430,35 @@ class AuthController
         return ApiResponse::success(null, 'If an unverified account exists for this email, a new verification link has been sent.');
     }
 
+    /**
+     * @OA\Post(
+     *     path="/auth/forgot-password",
+     *     operationId="authForgotPassword",
+     *     summary="Send a password reset mail",
+     *     tags={"Auth"},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"email"},
+     *
+     *             @OA\Property(property="email", type="string", format="email", maxLength=255),
+     *             @OA\Property(property="platform", type="string", enum={"web","mobile","desktop"}, nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Generic response, whether or not the account exists",
+     *
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
+     *     ),
+     *
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse")),
+     *     @OA\Response(response=429, description="Too many requests", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
+     * )
+     */
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
         $this->passwordService->requestReset($request->validated('email'), $request->validated('platform'));
@@ -437,6 +466,38 @@ class AuthController
         return ApiResponse::success(null, 'If an account exists for this email, a password reset link has been sent.');
     }
 
+    /**
+     * @OA\Post(
+     *     path="/auth/reset-password",
+     *     operationId="authResetPassword",
+     *     summary="Set a new password with the token from the reset mail",
+     *     tags={"Auth"},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"token","email","password","password_confirmation"},
+     *
+     *             @OA\Property(property="token", type="string"),
+     *             @OA\Property(property="email", type="string", format="email"),
+     *             @OA\Property(property="password", type="string"),
+     *             @OA\Property(property="password_confirmation", type="string")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Password reset; all tokens of the account are revoked",
+     *
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Invalid reset token; errors contains invalid_token", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse")),
+     *     @OA\Response(response=429, description="Too many requests", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
+     * )
+     */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
         try {

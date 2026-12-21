@@ -6,6 +6,7 @@ use App\Api\Calendars\Services\CalendarService;
 use App\Api\Users\Models\User;
 use App\Api\Users\Observers\UserObserver;
 use App\Api\Users\Policies\UserPolicy;
+use App\OpenApi\DocBlockConfigFactory;
 use App\Shared\Services\Images\ImgproxyDriver;
 use App\Shared\Services\Images\InterventionDriver;
 use App\Shared\Services\Images\ImageTransformationService;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use L5Swagger\ConfigFactory;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
 use Laravel\Telescope\TelescopeServiceProvider;
@@ -39,6 +41,8 @@ class AppServiceProvider extends ServiceProvider
 
             return new ImageTransformationService($driver);
         });
+
+        $this->app->bind(ConfigFactory::class, DocBlockConfigFactory::class);
     }
 
     public function boot(): void

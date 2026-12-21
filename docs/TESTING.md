@@ -111,8 +111,12 @@ row here. The one custom expectation is `toBeEmail`.
 - **Jobs and commands** — assert the effect (rows written, notification
   sent), not that the job was dispatched.
 - **Shared contracts** in `tests/Unit` with `covers()`: `ApiResponse`,
-  `OpenApiSpecTest` (fails on any drift not listed in the empty
-  `OPENAPI_KNOWN_DRIFT`, and on a listed entry that no longer drifts).
+  `OpenApiSpecTest` (builds the spec through L5-Swagger and fails on a
+  warning, a missing or duplicate `operationId`, a documented operation
+  without a route not listed in the empty `OPENAPI_KNOWN_DRIFT`, or an
+  `/api/v1` route without an operation not listed in
+  `OPENAPI_UNDOCUMENTED_ROUTES`; a listed entry that no longer applies
+  fails too).
 - **`ResourceSchemaDriftTest`** (rule 2.6) reads source statically and
   compares only top-level keys. It does not see nested keys, keys inside
   `merge()`/`mergeWhen()` or a nested array, non-literal keys

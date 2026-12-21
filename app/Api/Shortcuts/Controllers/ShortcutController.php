@@ -184,6 +184,47 @@ class ShortcutController
     }
 
     /**
+     * @OA\Put(
+     *     path="/shortcuts/reorder",
+     *     operationId="shortcutReorder",
+     *     summary="Reorder shortcuts",
+     *     tags={"Shortcuts"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"shortcuts"},
+     *
+     *             @OA\Property(property="shortcuts", type="array", description="Shortcut IDs in display order", @OA\Items(type="string", format="uuid"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Shortcuts reordered successfully",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse"))
+     * )
+     */
+    public function reorder(Request $request): JsonResponse
+    {
+        $request->validate(['shortcuts' => 'required|array', 'shortcuts.*' => 'string']);
+
+        $this->shortcutService->reorder($request->user(), $request->input('shortcuts'));
+
+        return ApiResponse::success(null, 'Shortcuts reordered successfully.');
+    }
+
+    /**
      * @OA\Delete(
      *     path="/shortcuts/{shortcut}",
      *     operationId="shortcutDestroy",
@@ -215,15 +256,6 @@ class ShortcutController
      *     )
      * )
      */
-    public function reorder(Request $request): JsonResponse
-    {
-        $request->validate(['shortcuts' => 'required|array', 'shortcuts.*' => 'string']);
-
-        $this->shortcutService->reorder($request->user(), $request->input('shortcuts'));
-
-        return ApiResponse::success(null, 'Shortcuts reordered successfully.');
-    }
-
     public function destroy(Request $request, Shortcut $shortcut): JsonResponse
     {
         abort_unless($this->isResourceOwner($request, $shortcut), 403);

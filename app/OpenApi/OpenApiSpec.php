@@ -72,5 +72,31 @@ namespace App\OpenApi;
  *     @OA\Property(property="timestamp", type="string", format="date-time"),
  *     @OA\Property(property="errors", type="object")
  * )
+ *
+ * The health route is a closure in routes/api.php, so its operation lives here.
+ *
+ * @OA\Get(
+ *     path="/health",
+ *     operationId="healthShow",
+ *     summary="Health check",
+ *     tags={"Health"},
+ *
+ *     @OA\Response(
+ *         response=200,
+ *         description="API is up; app and version are repeated at the top level for app builds up to 1.0.15",
+ *
+ *         @OA\JsonContent(
+ *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+ *
+ *             @OA\Property(property="data", type="object",
+ *                 @OA\Property(property="status", type="string", example="OK"),
+ *                 @OA\Property(property="app", type="string", example="solyto"),
+ *                 @OA\Property(property="version", type="string")
+ *             ),
+ *             @OA\Property(property="app", type="string", example="solyto"),
+ *             @OA\Property(property="version", type="string")
+ *         )
+ *     )
+ * )
  */
 class OpenApiSpec {}

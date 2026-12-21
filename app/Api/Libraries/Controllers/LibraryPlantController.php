@@ -196,6 +196,65 @@ class LibraryPlantController
     }
 
     /**
+     * @OA\Post(
+     *     path="/libraries/plants/{plant}/cover",
+     *     operationId="uploadLibraryPlantCover",
+     *     tags={"Libraries - Plants"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="plant",
+     *         in="path",
+     *         required=true,
+     *         description="Plant ID",
+     *
+     *         @OA\Schema(type="string", format="uuid")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *
+     *             @OA\Schema(
+     *                 required={"file"},
+     *
+     *                 @OA\Property(property="file", type="string", format="binary", description="jpg, jpeg, png, gif or webp, max 1 MB")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Cover uploaded successfully",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", ref="#/components/schemas/LibraryPlant")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=403, description="Unauthorized", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse"))
+     * )
+     */
+    public function uploadCover(UploadLibraryPlantCoverRequest $request, LibraryPlant $plant): JsonResponse
+    {
+        abort_unless($this->isResourceOwner($request, $plant), 403);
+
+        $plant = $this->libraryPlantService->uploadCover($plant, $request->file('file'));
+
+        if (!$plant) {
+            return ApiResponse::error('Failed to upload cover.', 422);
+        }
+
+        return ApiResponse::success(new LibraryPlantResource($plant), 'Cover uploaded successfully.');
+    }
+
+    /**
      * @OA\Delete(
      *     path="/libraries/plants/{plant}",
      *     operationId="destroyLibraryPlant",
@@ -226,19 +285,6 @@ class LibraryPlantController
      *     @OA\Response(response=403, description="Unauthorized", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
      * )
      */
-    public function uploadCover(UploadLibraryPlantCoverRequest $request, LibraryPlant $plant): JsonResponse
-    {
-        abort_unless($this->isResourceOwner($request, $plant), 403);
-
-        $plant = $this->libraryPlantService->uploadCover($plant, $request->file('file'));
-
-        if (!$plant) {
-            return ApiResponse::error('Failed to upload cover.', 422);
-        }
-
-        return ApiResponse::success(new LibraryPlantResource($plant), 'Cover uploaded successfully.');
-    }
-
     public function destroy(Request $request, LibraryPlant $plant): JsonResponse
     {
         abort_unless($this->isResourceOwner($request, $plant), 403);

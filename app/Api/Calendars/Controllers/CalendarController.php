@@ -149,6 +149,38 @@ class CalendarController
         return ApiResponse::success(new CalendarResource($calendar), 'Calendar updated successfully.');
     }
 
+    /**
+     * @OA\Put(
+     *     path="/calendars/order",
+     *     operationId="updateCalendarsOrder",
+     *     tags={"Calendars"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"order"},
+     *
+     *             @OA\Property(property="order", type="array", description="Calendar IDs in display order", @OA\Items(type="integer"))
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Calendar order updated successfully",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse"))
+     * )
+     */
     public function updateCalendarsOrder(Request $request): JsonResponse
     {
         $validated = $request->validate(['order' => 'required|array', 'order.*' => 'integer']);
@@ -158,6 +190,37 @@ class CalendarController
         return ApiResponse::success(null, 'Calendar order updated successfully.');
     }
 
+    /**
+     * @OA\Delete(
+     *     path="/calendars/{instanceId}",
+     *     operationId="destroyCalendar",
+     *     tags={"Calendars"},
+     *     security={{"sanctum": {}}},
+     *
+     *     @OA\Parameter(
+     *         name="instanceId",
+     *         in="path",
+     *         required=true,
+     *         description="Calendar ID",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Calendar deleted successfully",
+     *
+     *         @OA\JsonContent(
+     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
+     *
+     *             @OA\Property(property="data", nullable=true)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Unauthenticated", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
+     *     @OA\Response(response=404, description="Calendar not found", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
+     * )
+     */
     public function destroyCalendar(Request $request, int $instanceId): JsonResponse
     {
         $calendar = $this->calendarService->getOrFail($request->user(), $instanceId);
