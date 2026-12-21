@@ -219,6 +219,13 @@ class McpToolGenerator
 
         if ($lenient) {
             $schema = array_diff_key($schema, array_flip(self::OUTPUT_DROPPED_KEYWORDS));
+
+            // Without enum, swagger-php's nullable $ref (oneOf [$ref, {enum: [null]}]) has two branches that both
+            // match every value, and oneOf would reject them all.
+            if (isset($schema['oneOf'])) {
+                $schema['anyOf'] = [...$schema['anyOf'] ?? [], ...$schema['oneOf']];
+                unset($schema['oneOf']);
+            }
         }
 
         if (isset($schema['description'])) {

@@ -167,6 +167,21 @@ describe('McpToolGenerator', function () {
         ]]);
     });
 
+    it('turns oneOf into anyOf in the output schema, so a nullable $ref accepts an object and null', function () {
+        $tool = generateTools(['/things/{id}' => ['get' => generatorOperation('thingShow', [
+            'responses' => generatorData(['type' => 'object', 'properties' => [
+                'owner' => ['oneOf' => [['$ref' => '#/components/schemas/Owner'], ['type' => 'object', 'nullable' => true, 'enum' => [null]]]],
+            ]]),
+        ])]], [
+            'Owner' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]],
+        ])['thing_show'];
+
+        expect($tool->toArray()['outputSchema']['properties']['data']['properties']['owner'])->toBe(['anyOf' => [
+            ['type' => ['object', 'null'], 'properties' => ['id' => ['type' => ['integer', 'null']]]],
+            ['type' => ['object', 'null']],
+        ]]);
+    });
+
     it('declares null data for a bare envelope and no output schema without a JSON response', function () {
         $tools = generateTools([
             '/things/{thing}' => ['delete' => generatorOperation('thingDestroy')],
@@ -208,6 +223,8 @@ describe('McpToolGenerator', function () {
             ->and(collect($tools)->map(fn (OperationTool $tool) => $tool->name())->duplicates()->all())->toBe([])
             ->and($todoStore['inputSchema']['required'])->toBe(['title'])
             ->and($todoStore['inputSchema']['properties']['category_id']['description'])->toContain('todo_category_index')
-            ->and($todoStore['outputSchema']['properties']['data']['properties'])->toHaveKey('title');
+            ->and($todoStore['outputSchema']['properties']['data']['properties'])->toHaveKey('title')
+            ->and($todoStore['outputSchema']['properties']['data']['properties']['category'])->toHaveKey('anyOf')
+            ->and(collect($tools)->filter(fn (OperationTool $tool) => str_contains(json_encode($tool->toArray()['outputSchema'] ?? []), '"oneOf"'))->map->name()->values()->all())->toBe([]);
     });
 });
