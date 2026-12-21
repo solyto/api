@@ -22,6 +22,7 @@ class AlertController
      * @OA\Get(
      *     path="/alerts",
      *     operationId="alertIndex",
+     *     description="Returns the user's alerts: rules on check-in trackers that notify the user, plus goal_reached alerts created by goals. Each includes its current state.",
      *     summary="List the user's alerts with what each rule currently sees",
      *     tags={"Alerts"},
      *     security={{"sanctum": {}}},
@@ -53,6 +54,7 @@ class AlertController
      * @OA\Post(
      *     path="/alerts",
      *     operationId="alertStore",
+     *     description="Creates an alert that notifies the user when a tracker matches a rule over the last completed days. For common cases, alertSuggestions offers ready-made ones.",
      *     summary="Create an alert on a tracker",
      *     tags={"Alerts"},
      *     security={{"sanctum": {}}},
@@ -63,11 +65,11 @@ class AlertController
      *         @OA\JsonContent(
      *             required={"source", "check_in_tracker_id", "rule", "days"},
      *
-     *             @OA\Property(property="source", type="string", enum={"check_in_tracker"}),
-     *             @OA\Property(property="check_in_tracker_id", type="integer"),
-     *             @OA\Property(property="rule", type="string", enum={"average_below", "average_above", "no_entry_days", "entry_days"}),
+     *             @OA\Property(property="source", description="Always check_in_tracker.", type="string", enum={"check_in_tracker"}),
+     *             @OA\Property(property="check_in_tracker_id", description="A tracker id from checkInTrackerIndex.", type="integer"),
+     *             @OA\Property(property="rule", description="average_below or average_above (average of the last days compared with threshold), no_entry_days (nothing logged for days days in a row) or entry_days (something logged on each of the last days days).", type="string", enum={"average_below", "average_above", "no_entry_days", "entry_days"}),
      *             @OA\Property(property="threshold", type="number", nullable=true, description="Required for average rules"),
-     *             @OA\Property(property="days", type="integer", minimum=1, maximum=90)
+     *             @OA\Property(property="days", description="How many completed days the rule looks back, 1-90.", type="integer", minimum=1, maximum=90)
      *         )
      *     ),
      *
@@ -98,21 +100,22 @@ class AlertController
      * @OA\Put(
      *     path="/alerts/{alert}",
      *     operationId="alertUpdate",
+     *     description="Changes only the fields sent. Alerts created by a goal (rule goal_reached) only take enabled.",
      *     summary="Update an alert; goal alerts only take enabled",
      *     tags={"Alerts"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="alert", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="alert", description="An alert id from alertIndex.", in="path", required=true, @OA\Schema(type="integer")),
      *
      *     @OA\RequestBody(
      *         required=true,
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="rule", type="string", enum={"average_below", "average_above", "no_entry_days", "entry_days"}),
-     *             @OA\Property(property="threshold", type="number", nullable=true),
-     *             @OA\Property(property="days", type="integer", minimum=1, maximum=90),
-     *             @OA\Property(property="enabled", type="boolean")
+     *             @OA\Property(property="rule", description="average_below or average_above (average of the last days compared with threshold), no_entry_days (nothing logged for days days in a row) or entry_days (something logged on each of the last days days).", type="string", enum={"average_below", "average_above", "no_entry_days", "entry_days"}),
+     *             @OA\Property(property="threshold", description="The average to compare with; needed for the average rules.", type="number", nullable=true),
+     *             @OA\Property(property="days", description="How many completed days the rule looks back, 1-90.", type="integer", minimum=1, maximum=90),
+     *             @OA\Property(property="enabled", description="false pauses the alert.", type="boolean")
      *         )
      *     ),
      *
@@ -145,11 +148,12 @@ class AlertController
      * @OA\Delete(
      *     path="/alerts/{alert}",
      *     operationId="alertDestroy",
+     *     description="Deletes an alert; the tracker and its values are kept.",
      *     summary="Delete an alert",
      *     tags={"Alerts"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="alert", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="alert", description="An alert id from alertIndex.", in="path", required=true, @OA\Schema(type="integer")),
      *
      *     @OA\Response(response=200, description="Alert deleted successfully", @OA\JsonContent(ref="#/components/schemas/SuccessResponse")),
      *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
@@ -168,6 +172,7 @@ class AlertController
      * @OA\Get(
      *     path="/alerts/suggestions",
      *     operationId="alertSuggestions",
+     *     description="Returns ready-made alerts (e.g. no sport for a week, mood trending down) for trackers the user has enabled and that the user has not switched on yet. Switch one on with alertEnableSuggestion.",
      *     summary="Ready-made alerts the user can switch on: only for enabled trackers and not yet taken",
      *     tags={"Alerts"},
      *     security={{"sanctum": {}}},
@@ -206,11 +211,12 @@ class AlertController
      * @OA\Post(
      *     path="/alerts/suggestions/{key}",
      *     operationId="alertEnableSuggestion",
+     *     description="Creates the alert behind a suggestion from alertSuggestions.",
      *     summary="Switch on a suggested alert",
      *     tags={"Alerts"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="key", in="path", required=true, @OA\Schema(type="string")),
+     *     @OA\Parameter(name="key", description="The key of a suggestion from alertSuggestions.", in="path", required=true, @OA\Schema(type="string")),
      *
      *     @OA\Response(
      *         response=201,

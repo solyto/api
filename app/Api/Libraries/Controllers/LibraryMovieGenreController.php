@@ -21,7 +21,9 @@ class LibraryMovieGenreController
     /**
      * @OA\Get(
      *     path="/libraries/movies/genres",
-     *     operationId="listLibraryMovieGenres",
+     *     operationId="libraryMovieGenreIndex",
+     *     summary="List movie genres",
+     *     description="Returns the genres the user created for movies and series; assign them via the genres field of libraryMovieStore and libraryMovieUpdate.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +52,9 @@ class LibraryMovieGenreController
     /**
      * @OA\Get(
      *     path="/libraries/movies/genres/{genre}",
-     *     operationId="showLibraryMovieGenre",
+     *     operationId="libraryMovieGenreShow",
+     *     summary="Get a movie genre",
+     *     description="Returns one genre.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -58,7 +62,7 @@ class LibraryMovieGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryMovieGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -89,7 +93,9 @@ class LibraryMovieGenreController
     /**
      * @OA\Post(
      *     path="/libraries/movies/genres",
-     *     operationId="storeLibraryMovieGenre",
+     *     operationId="libraryMovieGenreStore",
+     *     summary="Create a movie genre",
+     *     description="Creates a genre for movies and series.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -99,7 +105,7 @@ class LibraryMovieGenreController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -128,7 +134,9 @@ class LibraryMovieGenreController
     /**
      * @OA\Put(
      *     path="/libraries/movies/genres/{genre}",
-     *     operationId="updateLibraryMovieGenre",
+     *     operationId="libraryMovieGenreUpdate",
+     *     summary="Rename a movie genre",
+     *     description="Changes a genre's title.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -136,7 +144,7 @@ class LibraryMovieGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryMovieGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -147,7 +155,7 @@ class LibraryMovieGenreController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -179,7 +187,9 @@ class LibraryMovieGenreController
     /**
      * @OA\Delete(
      *     path="/libraries/movies/genres/{genre}",
-     *     operationId="destroyLibraryMovieGenre",
+     *     operationId="libraryMovieGenreDestroy",
+     *     summary="Delete a movie genre",
+     *     description="Deletes a genre; the movies and series keep existing and only lose the genre.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -187,7 +197,7 @@ class LibraryMovieGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryMovieGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),

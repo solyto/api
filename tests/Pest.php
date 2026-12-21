@@ -12,7 +12,12 @@ use App\Dav\Services\DavService;
 use App\Dav\Services\VCardPhotoProcessor;
 use App\Shared\Services\Images\ImageTransformationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use L5Swagger\GeneratorFactory;
 use Laravel\Mcp\Server\McpServiceProvider;
+use OpenApi\Annotations\OpenApi;
+use OpenApi\Serializer;
 use Sabre\HTTP\Request as SabreRequest;
 use Sabre\HTTP\Response as SabreResponse;
 use Sabre\HTTP\ResponseInterface as SabreResponseInterface;
@@ -292,4 +297,68 @@ function ownTracker(User $user, CheckInTrackerType $type = CheckInTrackerType::Y
 function feedItems(string ...$items): array
 {
     return app(FeedReader::class)->parseFeedData('<?xml version="1.0"?><rss version="2.0"><channel><title>Feed</title>'.implode('', $items).'</channel></rss>')['items'];
+}
+
+// OpenAPI spec helpers, shared by the tests in tests/Unit/OpenApi*Test.php.
+
+const OPENAPI_HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
+
+/**
+ * Builds the spec the way `php artisan l5-swagger:generate` does, into a temp dir, once per process.
+ *
+ * @return array{spec: array<string, mixed>, warnings: list<string>}
+ */
+function buildOpenApiSpec(): array
+{
+    static $build = null;
+
+    if ($build !== null) {
+        return $build;
+    }
+
+    $dir = sys_get_temp_dir() . '/openapi-spec-test-' . Str::random(8);
+    config(['l5-swagger.defaults.paths.docs' => $dir]);
+
+    // swagger-php reports annotation and validation problems through trigger_error().
+    $warnings = [];
+    set_error_handler(function (int $level, string $message) use (&$warnings): bool {
+        $warnings[] = $message;
+
+        return true;
+    }, E_USER_WARNING | E_USER_NOTICE);
+
+    try {
+        app(GeneratorFactory::class)->make(config('l5-swagger.default'))->generateDocs();
+
+        $json = File::get($dir . '/' . config('l5-swagger.documentations.default.paths.docs_json'));
+
+        /** @var OpenApi $openApi */
+        $openApi = (new Serializer())->deserialize($json, OpenApi::class);
+        if (! $openApi->validate()) {
+            $warnings[] = 'OpenApi::validate() failed.';
+        }
+    } finally {
+        restore_error_handler();
+        File::deleteDirectory($dir);
+    }
+
+    return $build = ['spec' => json_decode($json, true, flags: JSON_THROW_ON_ERROR), 'warnings' => $warnings];
+}
+
+/**
+ * @return list<array{method: string, path: string, operation: array<string, mixed>}>
+ */
+function openApiOperations(): array
+{
+    $operations = [];
+
+    foreach (buildOpenApiSpec()['spec']['paths'] as $path => $item) {
+        foreach ($item as $method => $operation) {
+            if (in_array($method, OPENAPI_HTTP_METHODS, true)) {
+                $operations[] = ['method' => strtoupper($method), 'path' => $path, 'operation' => $operation];
+            }
+        }
+    }
+
+    return $operations;
 }

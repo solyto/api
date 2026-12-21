@@ -25,7 +25,9 @@ class ContactController
     /**
      * @OA\Get(
      *     path="/address-books",
-     *     operationId="listAddressBooks",
+     *     operationId="contactAddressBookIndex",
+     *     summary="List address books",
+     *     description="Returns the user's CardDAV address books. Use the id as addressBookId in the other contact operations.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -54,7 +56,9 @@ class ContactController
     /**
      * @OA\Post(
      *     path="/address-books",
-     *     operationId="storeAddressBook",
+     *     operationId="contactAddressBookStore",
+     *     summary="Create an address book",
+     *     description="Creates an empty address book. Names must be unique per user (409 otherwise).",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -64,7 +68,7 @@ class ContactController
      *         @OA\JsonContent(
      *             required={"name"},
      *
-     *             @OA\Property(property="name", type="string", maxLength=255, example="My Contacts")
+     *             @OA\Property(property="name", description="The address book name.", type="string", maxLength=255, example="My Contacts")
      *         )
      *     ),
      *
@@ -96,7 +100,9 @@ class ContactController
     /**
      * @OA\Put(
      *     path="/address-books/{addressBookId}",
-     *     operationId="updateAddressBook",
+     *     operationId="contactAddressBookUpdate",
+     *     summary="Change an address book's colour",
+     *     description="Sets an address book's display colour; it cannot rename it.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -104,7 +110,7 @@ class ContactController
      *         name="addressBookId",
      *         in="path",
      *         required=true,
-     *         description="Address Book ID",
+     *         description="An address book id from contactAddressBookIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -146,7 +152,9 @@ class ContactController
     /**
      * @OA\Delete(
      *     path="/address-books/{addressBookId}",
-     *     operationId="destroyAddressBook",
+     *     operationId="contactAddressBookDestroy",
+     *     summary="Delete an address book and its contacts",
+     *     description="Deletes an address book with every contact in it, permanently.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -154,7 +162,7 @@ class ContactController
      *         name="addressBookId",
      *         in="path",
      *         required=true,
-     *         description="Address Book ID",
+     *         description="An address book id from contactAddressBookIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -186,7 +194,9 @@ class ContactController
     /**
      * @OA\Get(
      *     path="/address-books/contacts",
-     *     operationId="listContacts",
+     *     operationId="contactIndex",
+     *     summary="List all contacts",
+     *     description="Returns every contact in all of the user's address books, without photos (has_photo says whether there is one; fetch them with contactPhotoIndex). There is no search or paging; filter the result yourself.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -215,7 +225,9 @@ class ContactController
     /**
      * @OA\Post(
      *     path="/address-books/contacts/photos",
-     *     operationId="getContactPhotos",
+     *     operationId="contactPhotoIndex",
+     *     summary="Get contact photos",
+     *     description="Returns the photos of up to 10 contacts as data URIs, keyed by contact uri; contacts without a photo are left out.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -226,7 +238,7 @@ class ContactController
      *             required={"contacts"},
      *
      *             @OA\Property(
-     *                 property="contacts",
+     *                 property="contacts", description="Up to 10 contacts, each with address_book_id and uri from contactIndex.",
      *                 type="array",
      *                 maxItems=10,
      *
@@ -264,7 +276,9 @@ class ContactController
     /**
      * @OA\Post(
      *     path="/address-books/{addressBookId}/contacts",
-     *     operationId="storeContact",
+     *     operationId="contactStore",
+     *     summary="Create a contact",
+     *     description="Creates a contact (vCard) in an address book. first_name and last_name must both be sent, null if unknown; without them the request fails.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -272,7 +286,7 @@ class ContactController
      *         name="addressBookId",
      *         in="path",
      *         required=true,
-     *         description="Address Book ID",
+     *         description="An address book id from contactAddressBookIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -283,25 +297,25 @@ class ContactController
      *         @OA\JsonContent(
      *             required={"address_book_id"},
      *
-     *             @OA\Property(property="address_book_id", type="integer", example=1),
-     *             @OA\Property(property="full_name", type="string", maxLength=255, nullable=true, example="John Doe"),
-     *             @OA\Property(property="first_name", type="string", maxLength=255, nullable=true, example="John"),
-     *             @OA\Property(property="last_name", type="string", maxLength=255, nullable=true, example="Doe"),
-     *             @OA\Property(property="middle_name", type="string", maxLength=255, nullable=true, example="William"),
-     *             @OA\Property(property="prefix", type="string", maxLength=50, nullable=true, example="Mr."),
-     *             @OA\Property(property="suffix", type="string", maxLength=50, nullable=true, example="Jr."),
-     *             @OA\Property(property="email", type="string", nullable=true, example="[{&quot;value&quot;:&quot;john@example.com&quot;,&quot;type&quot;:&quot;work&quot;}]"),
-     *             @OA\Property(property="phone", type="string", nullable=true, example="[{&quot;value&quot;:&quot;555-1234&quot;,&quot;type&quot;:&quot;mobile&quot;}]"),
-     *             @OA\Property(property="groups", type="string", nullable=true, example="[&quot;Family&quot;,&quot;Work&quot;]"),
-     *             @OA\Property(property="organization", type="string", maxLength=255, nullable=true, example="Acme Corp"),
-     *             @OA\Property(property="title", type="string", maxLength=255, nullable=true, example="Developer"),
-     *             @OA\Property(property="note", type="string", nullable=true, example="Notes about this contact"),
-     *             @OA\Property(property="photo", type="string", nullable=true, example="base64-encoded-image"),
-     *             @OA\Property(property="street", type="string", maxLength=255, nullable=true, example="123 Main St"),
-     *             @OA\Property(property="city", type="string", maxLength=255, nullable=true, example="New York"),
-     *             @OA\Property(property="state", type="string", maxLength=255, nullable=true, example="NY"),
-     *             @OA\Property(property="postal_code", type="string", maxLength=20, nullable=true, example="10001"),
-     *             @OA\Property(property="country", type="string", maxLength=255, nullable=true, example="USA")
+     *             @OA\Property(property="address_book_id", description="Required but not used; send the same id as addressBookId.", type="integer", example=1),
+     *             @OA\Property(property="full_name", description="Display name; defaults to first_name and last_name.", type="string", maxLength=255, nullable=true, example="John Doe"),
+     *             @OA\Property(property="first_name", description="First name.", type="string", maxLength=255, nullable=true, example="John"),
+     *             @OA\Property(property="last_name", description="Last name.", type="string", maxLength=255, nullable=true, example="Doe"),
+     *             @OA\Property(property="middle_name", description="Middle name.", type="string", maxLength=255, nullable=true, example="William"),
+     *             @OA\Property(property="prefix", description="Honorific prefix, e.g. Dr.", type="string", maxLength=50, nullable=true, example="Mr."),
+     *             @OA\Property(property="suffix", description="Honorific suffix, e.g. Jr.", type="string", maxLength=50, nullable=true, example="Jr."),
+     *             @OA\Property(property="email", description="Email addresses as a JSON-encoded string (not an array): [{""value"":""a@example.com"",""type"":""work""}]; type is e.g. home, work or internet.", type="string", nullable=true, example="[{&quot;value&quot;:&quot;john@example.com&quot;,&quot;type&quot;:&quot;work&quot;}]"),
+     *             @OA\Property(property="phone", description="Phone numbers as a JSON-encoded string (not an array): [{""value"":""+49 30 1234"",""type"":""cell""}]; type is e.g. cell, home, work or voice.", type="string", nullable=true, example="[{&quot;value&quot;:&quot;555-1234&quot;,&quot;type&quot;:&quot;mobile&quot;}]"),
+     *             @OA\Property(property="groups", description="Group names as a JSON-encoded string array, e.g. [""Family"",""Work""].", type="string", nullable=true, example="[&quot;Family&quot;,&quot;Work&quot;]"),
+     *             @OA\Property(property="organization", description="Company or organisation.", type="string", maxLength=255, nullable=true, example="Acme Corp"),
+     *             @OA\Property(property="title", description="Accepted but not stored.", type="string", maxLength=255, nullable=true, example="Developer"),
+     *             @OA\Property(property="note", description="Free-text note.", type="string", nullable=true, example="Notes about this contact"),
+     *             @OA\Property(property="photo", description="Accepted but not stored; set photos with contactPhotoUpdate.", type="string", nullable=true, example="base64-encoded-image"),
+     *             @OA\Property(property="street", description="Street address.", type="string", maxLength=255, nullable=true, example="123 Main St"),
+     *             @OA\Property(property="city", description="City.", type="string", maxLength=255, nullable=true, example="New York"),
+     *             @OA\Property(property="state", description="State or region.", type="string", maxLength=255, nullable=true, example="NY"),
+     *             @OA\Property(property="postal_code", description="Postal code.", type="string", maxLength=20, nullable=true, example="10001"),
+     *             @OA\Property(property="country", description="Country.", type="string", maxLength=255, nullable=true, example="USA")
      *         )
      *     ),
      *
@@ -333,7 +347,9 @@ class ContactController
     /**
      * @OA\Put(
      *     path="/address-books/{addressBookId}/contacts/{contactUri}",
-     *     operationId="updateContact",
+     *     operationId="contactUpdate",
+     *     summary="Update a contact",
+     *     description="Changes the fields sent; a field sent as null or left out keeps its value, so fields cannot be cleared here. email, phone and groups replace the whole list.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -341,7 +357,7 @@ class ContactController
      *         name="addressBookId",
      *         in="path",
      *         required=true,
-     *         description="Address Book ID",
+     *         description="The id of the contact's address book, from contactIndex (address_book_id).",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -350,7 +366,7 @@ class ContactController
      *         name="contactUri",
      *         in="path",
      *         required=true,
-     *         description="Contact URI",
+     *         description="The contact's uri from contactIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -361,25 +377,25 @@ class ContactController
      *         @OA\JsonContent(
      *             required={"address_book_id"},
      *
-     *             @OA\Property(property="address_book_id", type="integer", example=1),
-     *             @OA\Property(property="full_name", type="string", maxLength=255, nullable=true, example="John Doe"),
-     *             @OA\Property(property="first_name", type="string", maxLength=255, nullable=true, example="John"),
-     *             @OA\Property(property="last_name", type="string", maxLength=255, nullable=true, example="Doe"),
-     *             @OA\Property(property="middle_name", type="string", maxLength=255, nullable=true, example="William"),
-     *             @OA\Property(property="prefix", type="string", maxLength=50, nullable=true, example="Mr."),
-     *             @OA\Property(property="suffix", type="string", maxLength=50, nullable=true, example="Jr."),
-     *             @OA\Property(property="email", type="string", nullable=true, example="[{&quot;value&quot;:&quot;john@example.com&quot;,&quot;type&quot;:&quot;work&quot;}]"),
-     *             @OA\Property(property="phone", type="string", nullable=true, example="[{&quot;value&quot;:&quot;555-1234&quot;,&quot;type&quot;:&quot;mobile&quot;}]"),
-     *             @OA\Property(property="groups", type="string", nullable=true, example="[&quot;Family&quot;,&quot;Work&quot;]"),
-     *             @OA\Property(property="organization", type="string", maxLength=255, nullable=true, example="Acme Corp"),
-     *             @OA\Property(property="title", type="string", maxLength=255, nullable=true, example="Developer"),
-     *             @OA\Property(property="note", type="string", nullable=true, example="Notes about this contact"),
-     *             @OA\Property(property="photo", type="string", nullable=true, example="base64-encoded-image"),
-     *             @OA\Property(property="street", type="string", maxLength=255, nullable=true, example="123 Main St"),
-     *             @OA\Property(property="city", type="string", maxLength=255, nullable=true, example="New York"),
-     *             @OA\Property(property="state", type="string", maxLength=255, nullable=true, example="NY"),
-     *             @OA\Property(property="postal_code", type="string", maxLength=20, nullable=true, example="10001"),
-     *             @OA\Property(property="country", type="string", maxLength=255, nullable=true, example="USA")
+     *             @OA\Property(property="address_book_id", description="Required but not used; send the same id as addressBookId.", type="integer", example=1),
+     *             @OA\Property(property="full_name", description="Display name. Null or omitted keeps the current one, but then it is reset to first_name and last_name.", type="string", maxLength=255, nullable=true, example="John Doe"),
+     *             @OA\Property(property="first_name", description="First name. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="John"),
+     *             @OA\Property(property="last_name", description="Last name. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="Doe"),
+     *             @OA\Property(property="middle_name", description="Middle name. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="William"),
+     *             @OA\Property(property="prefix", description="Honorific prefix, e.g. Dr. Null or omitted keeps the current value.", type="string", maxLength=50, nullable=true, example="Mr."),
+     *             @OA\Property(property="suffix", description="Honorific suffix, e.g. Jr. Null or omitted keeps the current value.", type="string", maxLength=50, nullable=true, example="Jr."),
+     *             @OA\Property(property="email", description="Email addresses as a JSON-encoded string (not an array): [{""value"":""a@example.com"",""type"":""work""}]; type is e.g. home, work or internet. Null or omitted keeps the current value.", type="string", nullable=true, example="[{&quot;value&quot;:&quot;john@example.com&quot;,&quot;type&quot;:&quot;work&quot;}]"),
+     *             @OA\Property(property="phone", description="Phone numbers as a JSON-encoded string (not an array): [{""value"":""+49 30 1234"",""type"":""cell""}]; type is e.g. cell, home, work or voice. Null or omitted keeps the current value.", type="string", nullable=true, example="[{&quot;value&quot;:&quot;555-1234&quot;,&quot;type&quot;:&quot;mobile&quot;}]"),
+     *             @OA\Property(property="groups", description="Group names as a JSON-encoded string array, e.g. [""Family"",""Work""]. Null or omitted keeps the current value.", type="string", nullable=true, example="[&quot;Family&quot;,&quot;Work&quot;]"),
+     *             @OA\Property(property="organization", description="Company or organisation. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="Acme Corp"),
+     *             @OA\Property(property="title", description="Accepted but not stored.", type="string", maxLength=255, nullable=true, example="Developer"),
+     *             @OA\Property(property="note", description="Free-text note. Null or omitted keeps the current value.", type="string", nullable=true, example="Notes about this contact"),
+     *             @OA\Property(property="photo", description="Accepted but not stored; set photos with contactPhotoUpdate.", type="string", nullable=true, example="base64-encoded-image"),
+     *             @OA\Property(property="street", description="Street address. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="123 Main St"),
+     *             @OA\Property(property="city", description="City. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="New York"),
+     *             @OA\Property(property="state", description="State or region. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="NY"),
+     *             @OA\Property(property="postal_code", description="Postal code. Null or omitted keeps the current value.", type="string", maxLength=20, nullable=true, example="10001"),
+     *             @OA\Property(property="country", description="Country. Null or omitted keeps the current value.", type="string", maxLength=255, nullable=true, example="USA")
      *         )
      *     ),
      *
@@ -417,7 +433,9 @@ class ContactController
     /**
      * @OA\Delete(
      *     path="/address-books/{addressBookId}/contacts/{contactUri}",
-     *     operationId="destroyContact",
+     *     operationId="contactDestroy",
+     *     summary="Delete a contact",
+     *     description="Deletes a contact permanently.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -425,7 +443,7 @@ class ContactController
      *         name="addressBookId",
      *         in="path",
      *         required=true,
-     *         description="Address Book ID",
+     *         description="The id of the contact's address book, from contactIndex (address_book_id).",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -434,7 +452,7 @@ class ContactController
      *         name="contactUri",
      *         in="path",
      *         required=true,
-     *         description="Contact URI",
+     *         description="The contact's uri from contactIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -470,7 +488,7 @@ class ContactController
     /**
      * @OA\Post(
      *     path="/address-books/{addressBookId}/contacts/{contactUri}/photo",
-     *     operationId="updateContactPhoto",
+     *     operationId="contactPhotoUpdate",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -478,7 +496,7 @@ class ContactController
      *         name="addressBookId",
      *         in="path",
      *         required=true,
-     *         description="Address Book ID",
+     *         description="The id of the contact's address book, from contactIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -487,7 +505,7 @@ class ContactController
      *         name="contactUri",
      *         in="path",
      *         required=true,
-     *         description="Contact URI",
+     *         description="The contact's uri from contactIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -544,7 +562,9 @@ class ContactController
     /**
      * @OA\Delete(
      *     path="/address-books/{addressBookId}/contacts/{contactUri}/photo",
-     *     operationId="removeContactPhoto",
+     *     operationId="contactPhotoDestroy",
+     *     summary="Remove a contact's photo",
+     *     description="Deletes the photo from a contact; the contact is kept.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -552,7 +572,7 @@ class ContactController
      *         name="addressBookId",
      *         in="path",
      *         required=true,
-     *         description="Address Book ID",
+     *         description="The id of the contact's address book, from contactIndex (address_book_id).",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -561,7 +581,7 @@ class ContactController
      *         name="contactUri",
      *         in="path",
      *         required=true,
-     *         description="Contact URI",
+     *         description="The contact's uri from contactIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),

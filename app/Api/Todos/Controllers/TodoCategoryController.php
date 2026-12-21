@@ -23,6 +23,7 @@ class TodoCategoryController
      *     path="/todos/categories",
      *     operationId="todoCategoryIndex",
      *     summary="List todo categories",
+     *     description="Returns all of the user's todo categories. A todo has at most one category; workspaces group categories.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
@@ -50,14 +51,15 @@ class TodoCategoryController
      * @OA\Get(
      *     path="/todos/categories/{category}",
      *     operationId="todoCategoryShow",
-     *     summary="Get todo category by ID",
+     *     summary="Get a todo category",
+     *     description="Returns one todo category; it does not list the category's todos.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="category",
      *         in="path",
-     *         description="Category ID",
+     *         description="A category id from todoCategoryIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -88,7 +90,8 @@ class TodoCategoryController
      * @OA\Post(
      *     path="/todos/categories",
      *     operationId="todoCategoryStore",
-     *     summary="Create a new todo category",
+     *     summary="Create a todo category",
+     *     description="Creates a todo category. Titles are not unique; check todoCategoryIndex first to avoid a duplicate.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
@@ -98,7 +101,7 @@ class TodoCategoryController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", type="string", maxLength=50, description="The category's name.")
      *         )
      *     ),
      *
@@ -127,14 +130,15 @@ class TodoCategoryController
      * @OA\Put(
      *     path="/todos/categories/{category}",
      *     operationId="todoCategoryUpdate",
-     *     summary="Update a todo category",
+     *     summary="Rename a todo category",
+     *     description="Changes a todo category's title.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="category",
      *         in="path",
-     *         description="Category ID",
+     *         description="A category id from todoCategoryIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -146,7 +150,7 @@ class TodoCategoryController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string")
+     *             @OA\Property(property="title", type="string", description="The category's new name.")
      *         )
      *     ),
      *
@@ -179,13 +183,14 @@ class TodoCategoryController
      *     path="/todos/categories/{category}",
      *     operationId="todoCategoryDestroy",
      *     summary="Delete a todo category",
+     *     description="Deletes a todo category. Its todos are kept and lose their category; workspaces drop it.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="category",
      *         in="path",
-     *         description="Category ID",
+     *         description="A category id from todoCategoryIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -195,11 +200,7 @@ class TodoCategoryController
      *         response=200,
      *         description="Category deleted successfully",
      *
-     *         @OA\JsonContent(
-     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
-     *
-     *             @OA\Property(property="data", nullable=true)
-     *         )
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     ),
      *
      *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))

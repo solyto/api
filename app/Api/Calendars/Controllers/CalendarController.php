@@ -31,7 +31,9 @@ class CalendarController
     /**
      * @OA\Get(
      *     path="/calendars",
-     *     operationId="listCalendars",
+     *     operationId="calendarIndex",
+     *     summary="List calendars",
+     *     description="Returns the user's calendars in display order: their own, ones friends share with them (is_shared, possibly is_read_only), pending share invites (invite_status) and connected external CalDAV calendars (is_external). Use the id as instanceId in the other calendar operations.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -60,7 +62,9 @@ class CalendarController
     /**
      * @OA\Post(
      *     path="/calendars",
-     *     operationId="storeCalendar",
+     *     operationId="calendarStore",
+     *     summary="Create a calendar",
+     *     description="Creates an empty calendar. Names must be unique per user (409 otherwise).",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -70,7 +74,7 @@ class CalendarController
      *         @OA\JsonContent(
      *             required={"name"},
      *
-     *             @OA\Property(property="name", type="string", maxLength=255, example="Work Calendar")
+     *             @OA\Property(property="name", description="The calendar name.", type="string", maxLength=255, example="Work Calendar")
      *         )
      *     ),
      *
@@ -102,7 +106,9 @@ class CalendarController
     /**
      * @OA\Put(
      *     path="/calendars/{instanceId}",
-     *     operationId="updateCalendarColor",
+     *     operationId="calendarUpdateColor",
+     *     summary="Change a calendar's colour",
+     *     description="Sets a calendar's display colour; it cannot rename the calendar.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -110,7 +116,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id (id) from calendarIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -152,7 +158,9 @@ class CalendarController
     /**
      * @OA\Put(
      *     path="/calendars/order",
-     *     operationId="updateCalendarsOrder",
+     *     operationId="calendarReorder",
+     *     summary="Reorder calendars",
+     *     description="Sets the display order of the user's calendars: the first id in order is shown first.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -162,7 +170,7 @@ class CalendarController
      *         @OA\JsonContent(
      *             required={"order"},
      *
-     *             @OA\Property(property="order", type="array", description="Calendar IDs in display order", @OA\Items(type="integer"))
+     *             @OA\Property(property="order", type="array", description="Every calendar id from calendarIndex, in the new display order.", @OA\Items(type="integer"))
      *         )
      *     ),
      *
@@ -193,7 +201,9 @@ class CalendarController
     /**
      * @OA\Delete(
      *     path="/calendars/{instanceId}",
-     *     operationId="destroyCalendar",
+     *     operationId="calendarDestroy",
+     *     summary="Delete a calendar and its events",
+     *     description="Deletes a calendar with all its events permanently; friends it was shared with lose it too. For a calendar shared with the user, use calendarUnsubscribe instead.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -201,7 +211,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id (id) from calendarIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -233,7 +243,9 @@ class CalendarController
     /**
      * @OA\Get(
      *     path="/calendars/events/{yearMonth}",
-     *     operationId="listEvents",
+     *     operationId="calendarEventIndex",
+     *     summary="List events around a month",
+     *     description="Returns the events of all the user's calendars from 3 months before to 3 months after the given month (a 7-month window). Each occurrence of a recurring event is its own item with the same uri and its own original_start_date. Times are local to the user's timezone. Check meta for external calendars that could not be read.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -241,7 +253,7 @@ class CalendarController
      *         name="yearMonth",
      *         in="path",
      *         required=true,
-     *         description="Year and month in YYYY-MM format",
+     *         description="The month in the middle of the window, YYYY-MM.",
      *
      *         @OA\Schema(type="string", example="2024-01")
      *     ),
@@ -269,7 +281,9 @@ class CalendarController
     /**
      * @OA\Get(
      *     path="/calendars/events/widget",
-     *     operationId="listWidgetEvents",
+     *     operationId="calendarEventUpcoming",
+     *     summary="List events of the next 3 days",
+     *     description="Returns the events of all the user's calendars from the start of today (user's timezone) to 3 days later, recurring events expanded into occurrences. Use calendarEventIndex for other dates.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -296,7 +310,9 @@ class CalendarController
     /**
      * @OA\Post(
      *     path="/calendars/{instanceId}/events",
-     *     operationId="storeEvent",
+     *     operationId="calendarEventStore",
+     *     summary="Create an event",
+     *     description="Creates an event, optionally recurring, in a calendar the user can write to. For an external calendar the event is written to its CalDAV server.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -304,7 +320,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id (id) from calendarIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -315,16 +331,16 @@ class CalendarController
      *         @OA\JsonContent(
      *             required={"title", "start_date", "end_date", "is_all_day", "calendar_id"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255, example="Team Meeting"),
-     *             @OA\Property(property="start_date", type="string", format="date-time", example="2024-01-15 10:00:00"),
-     *             @OA\Property(property="end_date", type="string", format="date-time", example="2024-01-15 11:00:00"),
-     *             @OA\Property(property="description", type="string", maxLength=255, nullable=true, example="Weekly sync meeting"),
-     *             @OA\Property(property="location", type="string", maxLength=255, nullable=true, example="Conference Room A"),
-     *             @OA\Property(property="is_all_day", type="boolean", example=false),
-     *             @OA\Property(property="calendar_id", type="integer", example=1),
-     *             @OA\Property(property="is_recurring", type="boolean", example=false),
-     *             @OA\Property(property="recurrence_rule", type="string", nullable=true, example="FREQ=WEEKLY"),
-     *             @OA\Property(property="recurrence_end", type="string", format="date", nullable=true, example="2024-12-31")
+     *             @OA\Property(property="title", description="The event title.", type="string", maxLength=255, example="Team Meeting"),
+     *             @OA\Property(property="start_date", description="Start, YYYY-MM-DD HH:MM:SS in the user's timezone (from their settings); for an all-day event the date, YYYY-MM-DD.", type="string", format="date-time", example="2024-01-15 10:00:00"),
+     *             @OA\Property(property="end_date", description="End, same format as start_date. For an all-day event the last day it covers.", type="string", format="date-time", example="2024-01-15 11:00:00"),
+     *             @OA\Property(property="description", description="Free-text description. On update, null or omitted keeps the current one.", type="string", maxLength=255, nullable=true, example="Weekly sync meeting"),
+     *             @OA\Property(property="location", description="Where it takes place. On update, null or omitted keeps the current one.", type="string", maxLength=255, nullable=true, example="Conference Room A"),
+     *             @OA\Property(property="is_all_day", description="true for an event without times.", type="boolean", example=false),
+     *             @OA\Property(property="calendar_id", description="The same calendar id as instanceId.", type="integer", example=1),
+     *             @OA\Property(property="is_recurring", description="true for a repeating event (then recurrence_rule is required); on update, false removes the repetition.", type="boolean", example=false),
+     *             @OA\Property(property="recurrence_rule", description="iCalendar RRULE without the RRULE: prefix, e.g. FREQ=WEEKLY;BYDAY=MO,WE or FREQ=MONTHLY;INTERVAL=2.", type="string", nullable=true, example="FREQ=WEEKLY"),
+     *             @OA\Property(property="recurrence_end", description="Last date the series may occur on, YYYY-MM-DD; null for no end.", type="string", format="date", nullable=true, example="2024-12-31")
      *         )
      *     ),
      *
@@ -359,7 +375,9 @@ class CalendarController
     /**
      * @OA\Put(
      *     path="/calendars/{instanceId}/events/{eventUri}",
-     *     operationId="updateEvent",
+     *     operationId="calendarEventUpdate",
+     *     summary="Update an event or a whole series",
+     *     description="Replaces the event's fields; for a recurring event this changes every occurrence (use calendarEventOccurrenceUpdate for one). title, start_date, end_date, is_all_day, calendar_id and etag are always required. A different calendar_id moves the event to that calendar.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -367,7 +385,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="The id of the calendar the event is in now, from calendarIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -376,7 +394,7 @@ class CalendarController
      *         name="eventUri",
      *         in="path",
      *         required=true,
-     *         description="Event URI",
+     *         description="The event's uri (not its id) from calendarEventIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -387,18 +405,18 @@ class CalendarController
      *         @OA\JsonContent(
      *             required={"title", "start_date", "end_date", "is_all_day", "calendar_id", "etag"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255, example="Team Meeting"),
-     *             @OA\Property(property="start_date", type="string", format="date-time", example="2024-01-15 10:00:00"),
-     *             @OA\Property(property="end_date", type="string", format="date-time", example="2024-01-15 11:00:00"),
-     *             @OA\Property(property="description", type="string", maxLength=255, nullable=true, example="Weekly sync meeting"),
-     *             @OA\Property(property="location", type="string", maxLength=255, nullable=true, example="Conference Room A"),
-     *             @OA\Property(property="is_all_day", type="boolean", example=false),
-     *             @OA\Property(property="calendar_id", type="integer", example=1),
-     *             @OA\Property(property="is_recurring", type="boolean", example=false),
-     *             @OA\Property(property="recurrence_rule", type="string", nullable=true, example="FREQ=WEEKLY"),
-     *             @OA\Property(property="recurrence_end", type="string", format="date", nullable=true, example="2024-12-31"),
+     *             @OA\Property(property="title", description="The event title.", type="string", maxLength=255, example="Team Meeting"),
+     *             @OA\Property(property="start_date", description="Start, YYYY-MM-DD HH:MM:SS in the user's timezone (from their settings); for an all-day event the date, YYYY-MM-DD.", type="string", format="date-time", example="2024-01-15 10:00:00"),
+     *             @OA\Property(property="end_date", description="End, same format as start_date. For an all-day event the last day it covers.", type="string", format="date-time", example="2024-01-15 11:00:00"),
+     *             @OA\Property(property="description", description="Free-text description. On update, null or omitted keeps the current one.", type="string", maxLength=255, nullable=true, example="Weekly sync meeting"),
+     *             @OA\Property(property="location", description="Where it takes place. On update, null or omitted keeps the current one.", type="string", maxLength=255, nullable=true, example="Conference Room A"),
+     *             @OA\Property(property="is_all_day", description="true for an event without times.", type="boolean", example=false),
+     *             @OA\Property(property="calendar_id", description="The calendar the event should be in: the current instanceId, or another calendar id to move it.", type="integer", example=1),
+     *             @OA\Property(property="is_recurring", description="true for a repeating event (then recurrence_rule is required); on update, false removes the repetition.", type="boolean", example=false),
+     *             @OA\Property(property="recurrence_rule", description="iCalendar RRULE without the RRULE: prefix, e.g. FREQ=WEEKLY;BYDAY=MO,WE or FREQ=MONTHLY;INTERVAL=2.", type="string", nullable=true, example="FREQ=WEEKLY"),
+     *             @OA\Property(property="recurrence_end", description="Last date the series may occur on, YYYY-MM-DD; null for no end.", type="string", format="date", nullable=true, example="2024-12-31"),
      *             @OA\Property(property="occurrence_start_date", type="string", format="date-time", nullable=true, example="2024-01-17 10:00:00", description="For a series edit: the listed start of the occurrence that was edited. The series moves by the difference between start_date and this value; without it, start_date becomes the series start."),
-     *             @OA\Property(property="etag", type="string", example="abc123")
+     *             @OA\Property(property="etag", description="The event's etag from calendarEventIndex; a stale etag of an external calendar's event fails with 412.", type="string", example="abc123")
      *         )
      *     ),
      *
@@ -470,7 +488,9 @@ class CalendarController
     /**
      * @OA\Delete(
      *     path="/calendars/{instanceId}/events/{eventUri}",
-     *     operationId="destroyEvent",
+     *     operationId="calendarEventDestroy",
+     *     summary="Delete an event or a whole series",
+     *     description="Deletes an event permanently; for a recurring event every occurrence goes (use calendarEventOccurrenceDestroy for one). Attached todos and notes are detached, not deleted.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -478,7 +498,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id (id) from calendarIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -487,7 +507,7 @@ class CalendarController
      *         name="eventUri",
      *         in="path",
      *         required=true,
-     *         description="Event URI",
+     *         description="The event's uri (not its id) from calendarEventIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -532,7 +552,9 @@ class CalendarController
     /**
      * @OA\Delete(
      *     path="/calendars/{instanceId}/events/{eventUri}/occurrence/{occurrenceDate}",
-     *     operationId="destroyEventOccurrence",
+     *     operationId="calendarEventOccurrenceDestroy",
+     *     summary="Delete one occurrence of a recurring event",
+     *     description="Removes a single occurrence from a recurring series; the rest of the series stays. Fails with 400 on a non-recurring event (use calendarEventDestroy).",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -540,7 +562,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id (id) from calendarIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -549,7 +571,7 @@ class CalendarController
      *         name="eventUri",
      *         in="path",
      *         required=true,
-     *         description="Event URI",
+     *         description="The event's uri (not its id) from calendarEventIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -558,7 +580,7 @@ class CalendarController
      *         name="occurrenceDate",
      *         in="path",
      *         required=true,
-     *         description="Occurrence date",
+     *         description="The occurrence's original_start_date from calendarEventIndex, e.g. 2026-01-15T10:00:00 (local time); for an all-day series the date is enough.",
      *
      *         @OA\Schema(type="string", format="date", example="2024-01-15")
      *     ),
@@ -609,7 +631,9 @@ class CalendarController
     /**
      * @OA\Put(
      *     path="/calendars/{instanceId}/events/{eventUri}/occurrence/{occurrenceDate}",
-     *     operationId="updateEventOccurrence",
+     *     operationId="calendarEventOccurrenceUpdate",
+     *     summary="Change one occurrence of a recurring event",
+     *     description="Changes a single occurrence of a recurring series (time, title, ...); the rest of the series stays. Fails with 400 on a non-recurring event (use calendarEventUpdate). Recurrence fields are ignored, and data is null.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -617,7 +641,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id (id) from calendarIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -626,7 +650,7 @@ class CalendarController
      *         name="eventUri",
      *         in="path",
      *         required=true,
-     *         description="Event URI",
+     *         description="The event's uri (not its id) from calendarEventIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -635,7 +659,7 @@ class CalendarController
      *         name="occurrenceDate",
      *         in="path",
      *         required=true,
-     *         description="Occurrence date",
+     *         description="The occurrence's original_start_date from calendarEventIndex, e.g. 2026-01-15T10:00:00 (local time); for an all-day series the date is enough.",
      *
      *         @OA\Schema(type="string", format="date", example="2024-01-15")
      *     ),
@@ -646,17 +670,18 @@ class CalendarController
      *         @OA\JsonContent(
      *             required={"title", "start_date", "end_date", "is_all_day", "calendar_id", "etag"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255, example="Team Meeting"),
-     *             @OA\Property(property="start_date", type="string", format="date-time", example="2024-01-15 10:00:00"),
-     *             @OA\Property(property="end_date", type="string", format="date-time", example="2024-01-15 11:00:00"),
-     *             @OA\Property(property="description", type="string", maxLength=255, nullable=true, example="Weekly sync meeting"),
-     *             @OA\Property(property="location", type="string", maxLength=255, nullable=true, example="Conference Room A"),
-     *             @OA\Property(property="is_all_day", type="boolean", example=false),
-     *             @OA\Property(property="calendar_id", type="integer", example=1),
-     *             @OA\Property(property="is_recurring", type="boolean", example=false),
-     *             @OA\Property(property="recurrence_rule", type="string", nullable=true, example="FREQ=WEEKLY"),
-     *             @OA\Property(property="recurrence_end", type="string", format="date", nullable=true, example="2024-12-31"),
-     *             @OA\Property(property="etag", type="string", example="abc123")
+     *             @OA\Property(property="title", description="The event title.", type="string", maxLength=255, example="Team Meeting"),
+     *             @OA\Property(property="start_date", description="Start, YYYY-MM-DD HH:MM:SS in the user's timezone (from their settings); for an all-day event the date, YYYY-MM-DD.", type="string", format="date-time", example="2024-01-15 10:00:00"),
+     *             @OA\Property(property="end_date", description="End, same format as start_date. For an all-day event the last day it covers.", type="string", format="date-time", example="2024-01-15 11:00:00"),
+     *             @OA\Property(property="description", description="Free-text description. On update, null or omitted keeps the current one.", type="string", maxLength=255, nullable=true, example="Weekly sync meeting"),
+     *             @OA\Property(property="location", description="Where it takes place. On update, null or omitted keeps the current one.", type="string", maxLength=255, nullable=true, example="Conference Room A"),
+     *             @OA\Property(property="is_all_day", description="true for an event without times.", type="boolean", example=false),
+     *             @OA\Property(property="calendar_id", description="The same calendar id as instanceId.", type="integer", example=1),
+     *             @OA\Property(property="is_recurring", description="Ignored for a single occurrence.", type="boolean", example=false),
+     *             @OA\Property(property="recurrence_rule", description="Ignored for a single occurrence.", type="string", nullable=true, example="FREQ=WEEKLY"),
+     *             @OA\Property(property="recurrence_end", description="Ignored for a single occurrence.", type="string", format="date", nullable=true, example="2024-12-31"),
+     *             @OA\Property(property="occurrence_start_date", description="Ignored for a single occurrence.", type="string", format="date-time", nullable=true),
+     *             @OA\Property(property="etag", description="The event's etag from calendarEventIndex; a stale etag of an external calendar's event fails with 412.", type="string", example="abc123")
      *         )
      *     ),
      *
@@ -712,7 +737,9 @@ class CalendarController
     /**
      * @OA\Get(
      *     path="/calendars/{instanceId}/share",
-     *     operationId="listSharees",
+     *     operationId="calendarShareIndex",
+     *     summary="List who a calendar is shared with",
+     *     description="Returns the friends a calendar the user owns is shared with, and whether each accepted.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -720,7 +747,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id from calendarIndex that the user owns (is_shared false, is_external false).",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -767,7 +794,9 @@ class CalendarController
     /**
      * @OA\Post(
      *     path="/calendars/{instanceId}/share",
-     *     operationId="shareCalendar",
+     *     operationId="calendarShareStore",
+     *     summary="Share a calendar with a friend",
+     *     description="Invites a friend to a calendar the user owns; the friend gets a notification and sees it in calendarInviteIndex until they accept. Only friends can be invited.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -775,7 +804,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id from calendarIndex that the user owns (is_shared false, is_external false).",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -786,7 +815,7 @@ class CalendarController
      *         @OA\JsonContent(
      *             required={"friend_id"},
      *
-     *             @OA\Property(property="friend_id", type="string", format="uuid", example="550e8400-e29b-41d4-a716-446655440000")
+     *             @OA\Property(property="friend_id", description="The friend's user id from friendListFriends.", type="string", format="uuid", example="550e8400-e29b-41d4-a716-446655440000")
      *         )
      *     ),
      *
@@ -829,7 +858,9 @@ class CalendarController
     /**
      * @OA\Delete(
      *     path="/calendars/{instanceId}/share/{userId}",
-     *     operationId="revokeShare",
+     *     operationId="calendarShareDestroy",
+     *     summary="Stop sharing a calendar with someone",
+     *     description="Removes a friend's access to a calendar the user owns, or withdraws the pending invite.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -837,7 +868,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id from calendarIndex that the user owns.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -846,7 +877,7 @@ class CalendarController
      *         name="userId",
      *         in="path",
      *         required=true,
-     *         description="User ID to revoke share from",
+     *         description="The user_id from calendarShareIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -889,7 +920,9 @@ class CalendarController
     /**
      * @OA\Delete(
      *     path="/calendars/{instanceId}/unsubscribe",
-     *     operationId="unsubscribeFromCalendar",
+     *     operationId="calendarUnsubscribe",
+     *     summary="Leave a calendar shared with the user",
+     *     description="Removes a calendar a friend shared with the user from the user's calendars; the owner's calendar and events are kept.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -897,7 +930,7 @@ class CalendarController
      *         name="instanceId",
      *         in="path",
      *         required=true,
-     *         description="Calendar ID",
+     *         description="A calendar id from calendarIndex with is_shared true.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -934,7 +967,9 @@ class CalendarController
     /**
      * @OA\Get(
      *     path="/calendars/invites",
-     *     operationId="listInvites",
+     *     operationId="calendarInviteIndex",
+     *     summary="List pending calendar invites",
+     *     description="Returns the calendars friends have invited the user to and that are not yet accepted or declined; share_token identifies the invite.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -963,7 +998,9 @@ class CalendarController
     /**
      * @OA\Put(
      *     path="/calendars/invites/{token}/accept",
-     *     operationId="acceptInvite",
+     *     operationId="calendarInviteAccept",
+     *     summary="Accept a calendar invite",
+     *     description="Accepts a pending invite; the calendar then appears in calendarIndex with is_shared true.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -971,7 +1008,7 @@ class CalendarController
      *         name="token",
      *         in="path",
      *         required=true,
-     *         description="Invite token",
+     *         description="The share_token from calendarInviteIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -1001,7 +1038,9 @@ class CalendarController
     /**
      * @OA\Put(
      *     path="/calendars/invites/{token}/decline",
-     *     operationId="declineInvite",
+     *     operationId="calendarInviteDecline",
+     *     summary="Decline a calendar invite",
+     *     description="Declines a pending invite; the calendar is not added.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -1009,7 +1048,7 @@ class CalendarController
      *         name="token",
      *         in="path",
      *         required=true,
-     *         description="Invite token",
+     *         description="The share_token from calendarInviteIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),

@@ -21,15 +21,16 @@ class EventAttachmentController
     /**
      * @OA\Get(
      *     path="/calendars/events/{eventId}/attachments/todos",
-     *     operationId="getEventTodoAttachments",
-     *     summary="Get todos attached to a calendar event",
-     *     tags={"Calendar Attachments"},
+     *     operationId="calendarEventTodoAttachmentIndex",
+     *     summary="List todos attached to an event",
+     *     description="Returns the user's todos linked to a calendar event.",
+     *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="eventId",
      *         in="path",
-     *         description="Calendar object ID",
+     *         description="The event's id (not its uri) from calendarEventIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -58,15 +59,16 @@ class EventAttachmentController
     /**
      * @OA\Get(
      *     path="/calendars/events/{eventId}/attachments/notes",
-     *     operationId="getEventNoteAttachments",
-     *     summary="Get notes attached to a calendar event",
-     *     tags={"Calendar Attachments"},
+     *     operationId="calendarEventNoteAttachmentIndex",
+     *     summary="List notes attached to an event",
+     *     description="Returns the user's notes linked to a calendar event, with content.",
+     *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="eventId",
      *         in="path",
-     *         description="Calendar object ID",
+     *         description="The event's id (not its uri) from calendarEventIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -95,15 +97,16 @@ class EventAttachmentController
     /**
      * @OA\Post(
      *     path="/calendars/events/{eventId}/attachments/todos",
-     *     operationId="attachTodoToEvent",
-     *     summary="Attach a todo to a calendar event",
-     *     tags={"Calendar Attachments"},
+     *     operationId="calendarEventTodoAttachmentStore",
+     *     summary="Attach a todo to an event",
+     *     description="Links one of the user's todos to a calendar event; 409 if it is already attached. Nothing about the todo changes.",
+     *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="eventId",
      *         in="path",
-     *         description="Calendar object ID",
+     *         description="The event's id (not its uri) from calendarEventIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -115,7 +118,7 @@ class EventAttachmentController
      *         @OA\JsonContent(
      *             required={"todo_id"},
      *
-     *             @OA\Property(property="todo_id", type="string", format="uuid")
+     *             @OA\Property(property="todo_id", description="A todo id from todoIndex.", type="string", format="uuid")
      *         )
      *     ),
      *
@@ -123,7 +126,7 @@ class EventAttachmentController
      *         response=201,
      *         description="Todo attached successfully",
      *
-     *         @OA\JsonContent(allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")})
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     ),
      *
      *     @OA\Response(response=404, description="Todo not found", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
@@ -150,15 +153,16 @@ class EventAttachmentController
     /**
      * @OA\Delete(
      *     path="/calendars/events/{eventId}/attachments/todos/{todoId}",
-     *     operationId="detachTodoFromEvent",
-     *     summary="Detach a todo from a calendar event",
-     *     tags={"Calendar Attachments"},
+     *     operationId="calendarEventTodoAttachmentDestroy",
+     *     summary="Detach a todo from an event",
+     *     description="Removes the link between a todo and a calendar event; the todo itself is kept.",
+     *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="eventId",
      *         in="path",
-     *         description="Calendar object ID",
+     *         description="The event's id (not its uri) from calendarEventIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -167,7 +171,7 @@ class EventAttachmentController
      *     @OA\Parameter(
      *         name="todoId",
      *         in="path",
-     *         description="Todo ID",
+     *         description="The todo id from calendarEventTodoAttachmentIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -177,7 +181,7 @@ class EventAttachmentController
      *         response=200,
      *         description="Todo detached successfully",
      *
-     *         @OA\JsonContent(allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")})
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     )
      * )
      */
@@ -191,15 +195,16 @@ class EventAttachmentController
     /**
      * @OA\Post(
      *     path="/calendars/events/{eventId}/attachments/notes",
-     *     operationId="attachNoteToEvent",
-     *     summary="Attach a note to a calendar event",
-     *     tags={"Calendar Attachments"},
+     *     operationId="calendarEventNoteAttachmentStore",
+     *     summary="Attach a note to an event",
+     *     description="Links one of the user's notes to a calendar event, e.g. meeting minutes; 409 if it is already attached.",
+     *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="eventId",
      *         in="path",
-     *         description="Calendar object ID",
+     *         description="The event's id (not its uri) from calendarEventIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -211,7 +216,7 @@ class EventAttachmentController
      *         @OA\JsonContent(
      *             required={"note_id"},
      *
-     *             @OA\Property(property="note_id", type="string", format="uuid")
+     *             @OA\Property(property="note_id", description="A note id from noteIndex.", type="string", format="uuid")
      *         )
      *     ),
      *
@@ -219,7 +224,7 @@ class EventAttachmentController
      *         response=201,
      *         description="Note attached successfully",
      *
-     *         @OA\JsonContent(allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")})
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     ),
      *
      *     @OA\Response(response=404, description="Note not found", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
@@ -246,15 +251,16 @@ class EventAttachmentController
     /**
      * @OA\Delete(
      *     path="/calendars/events/{eventId}/attachments/notes/{noteId}",
-     *     operationId="detachNoteFromEvent",
-     *     summary="Detach a note from a calendar event",
-     *     tags={"Calendar Attachments"},
+     *     operationId="calendarEventNoteAttachmentDestroy",
+     *     summary="Detach a note from an event",
+     *     description="Removes the link between a note and a calendar event; the note itself is kept.",
+     *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="eventId",
      *         in="path",
-     *         description="Calendar object ID",
+     *         description="The event's id (not its uri) from calendarEventIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -263,7 +269,7 @@ class EventAttachmentController
      *     @OA\Parameter(
      *         name="noteId",
      *         in="path",
-     *         description="Note ID",
+     *         description="The note id from calendarEventNoteAttachmentIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -273,7 +279,7 @@ class EventAttachmentController
      *         response=200,
      *         description="Note detached successfully",
      *
-     *         @OA\JsonContent(allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")})
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     )
      * )
      */

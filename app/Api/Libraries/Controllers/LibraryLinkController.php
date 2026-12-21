@@ -21,7 +21,9 @@ class LibraryLinkController
     /**
      * @OA\Get(
      *     path="/libraries/links",
-     *     operationId="listLibraryLinks",
+     *     operationId="libraryLinkIndex",
+     *     summary="List saved links",
+     *     description="Returns all of the user's saved links (bookmarks) with tags and category, newest first. There is no search or paging; filter the result yourself.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +52,9 @@ class LibraryLinkController
     /**
      * @OA\Get(
      *     path="/libraries/links/{link}",
-     *     operationId="showLibraryLink",
+     *     operationId="libraryLinkShow",
+     *     summary="Get a link",
+     *     description="Returns one link from the user's library.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -58,7 +62,7 @@ class LibraryLinkController
      *         name="link",
      *         in="path",
      *         required=true,
-     *         description="Link ID",
+     *         description="A link id from libraryLinkIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -91,7 +95,9 @@ class LibraryLinkController
     /**
      * @OA\Get(
      *     path="/libraries/links/newest",
-     *     operationId="newestLibraryLinks",
+     *     operationId="libraryLinkNewest",
+     *     summary="List the 5 newest links",
+     *     description="Returns the 5 most recently saved links, without tags or category.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -120,7 +126,9 @@ class LibraryLinkController
     /**
      * @OA\Post(
      *     path="/libraries/links",
-     *     operationId="storeLibraryLink",
+     *     operationId="libraryLinkStore",
+     *     summary="Add a link",
+     *     description="Adds a link to the user's library.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -128,14 +136,14 @@ class LibraryLinkController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             required={"title", "url"},
+     *             required={"url"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="url", type="string", format="uri", maxLength=255),
-     *             @OA\Property(property="is_favorite", type="boolean"),
-     *             @OA\Property(property="cover_path", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="tags", type="array", items={}, nullable=true),
-     *             @OA\Property(property="category_id", type="integer", nullable=true)
+     *             @OA\Property(property="title", description="Title; when left out, the page's title is fetched from the URL.", type="string", maxLength=255),
+     *             @OA\Property(property="url", description="The URL to save.", type="string", format="uri", maxLength=255),
+     *             @OA\Property(property="is_favorite", description="Marks the link as a favorite.", type="boolean"),
+     *             @OA\Property(property="cover_path", description="URL of a preview image; it is downloaded and stored by solyto.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex.", type="array", items={}, nullable=true),
+     *             @OA\Property(property="category_id", description="A category id from libraryLinkCategoryIndex.", type="integer", nullable=true)
      *         )
      *     ),
      *
@@ -164,7 +172,9 @@ class LibraryLinkController
     /**
      * @OA\Put(
      *     path="/libraries/links/{link}",
-     *     operationId="updateLibraryLink",
+     *     operationId="libraryLinkUpdate",
+     *     summary="Update a link",
+     *     description="Changes only the fields sent.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -172,7 +182,7 @@ class LibraryLinkController
      *         name="link",
      *         in="path",
      *         required=true,
-     *         description="Link ID",
+     *         description="A link id from libraryLinkIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -181,14 +191,13 @@ class LibraryLinkController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             required={"title", "url"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="url", type="string", format="uri", maxLength=255),
-     *             @OA\Property(property="is_favorite", type="boolean"),
-     *             @OA\Property(property="cover_path", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="tags", type="array", items={}, nullable=true),
-     *             @OA\Property(property="category_id", type="integer", nullable=true)
+     *             @OA\Property(property="title", description="Title.", type="string", maxLength=255),
+     *             @OA\Property(property="url", description="The URL.", type="string", format="uri", maxLength=255),
+     *             @OA\Property(property="is_favorite", description="Marks the link as a favorite.", type="boolean"),
+     *             @OA\Property(property="cover_path", description="URL of a preview image; it is downloaded and stored by solyto.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex; replaces the entry's tags, [] or null removes them.", type="array", items={}, nullable=true),
+     *             @OA\Property(property="category_id", description="A category id from libraryLinkCategoryIndex; null removes the category.", type="integer", nullable=true)
      *         )
      *     ),
      *
@@ -220,7 +229,9 @@ class LibraryLinkController
     /**
      * @OA\Delete(
      *     path="/libraries/links/{link}",
-     *     operationId="destroyLibraryLink",
+     *     operationId="libraryLinkDestroy",
+     *     summary="Delete a link",
+     *     description="Removes a link from the user's library permanently.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -228,7 +239,7 @@ class LibraryLinkController
      *         name="link",
      *         in="path",
      *         required=true,
-     *         description="Link ID",
+     *         description="A link id from libraryLinkIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),

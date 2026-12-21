@@ -1,76 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
-use L5Swagger\GeneratorFactory;
-use OpenApi\Annotations\OpenApi;
-use OpenApi\Serializer;
 
 // Must match the drift exactly: a new mismatch fails, and so does fixing a listed one without removing it.
 const OPENAPI_KNOWN_DRIFT = [];
-
-const OPENAPI_HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
-
-/**
- * Builds the spec the way `php artisan l5-swagger:generate` does, into a temp dir, once per process.
- *
- * @return array{spec: array<string, mixed>, warnings: list<string>}
- */
-function buildOpenApiSpec(): array
-{
-    static $build = null;
-
-    if ($build !== null) {
-        return $build;
-    }
-
-    $dir = sys_get_temp_dir() . '/openapi-spec-test-' . Str::random(8);
-    config(['l5-swagger.defaults.paths.docs' => $dir]);
-
-    // swagger-php reports annotation and validation problems through trigger_error().
-    $warnings = [];
-    set_error_handler(function (int $level, string $message) use (&$warnings): bool {
-        $warnings[] = $message;
-
-        return true;
-    }, E_USER_WARNING | E_USER_NOTICE);
-
-    try {
-        app(GeneratorFactory::class)->make(config('l5-swagger.default'))->generateDocs();
-
-        $json = File::get($dir . '/' . config('l5-swagger.documentations.default.paths.docs_json'));
-
-        /** @var OpenApi $openApi */
-        $openApi = (new Serializer())->deserialize($json, OpenApi::class);
-        if (! $openApi->validate()) {
-            $warnings[] = 'OpenApi::validate() failed.';
-        }
-    } finally {
-        restore_error_handler();
-        File::deleteDirectory($dir);
-    }
-
-    return $build = ['spec' => json_decode($json, true, flags: JSON_THROW_ON_ERROR), 'warnings' => $warnings];
-}
-
-/**
- * @return list<array{method: string, path: string, operation: array<string, mixed>}>
- */
-function openApiOperations(): array
-{
-    $operations = [];
-
-    foreach (buildOpenApiSpec()['spec']['paths'] as $path => $item) {
-        foreach ($item as $method => $operation) {
-            if (in_array($method, OPENAPI_HTTP_METHODS, true)) {
-                $operations[] = ['method' => strtoupper($method), 'path' => $path, 'operation' => $operation];
-            }
-        }
-    }
-
-    return $operations;
-}
 
 it('builds a valid spec through L5-Swagger without warnings', function () {
     $build = buildOpenApiSpec();

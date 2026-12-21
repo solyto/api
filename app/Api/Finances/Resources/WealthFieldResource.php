@@ -11,11 +11,11 @@ use Illuminate\Support\Collection;
  * @OA\Schema(
  *     schema="WealthField",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="integer", description="The field id, used as field"),
  *     @OA\Property(property="title", type="string"),
  *     @OA\Property(property="values", type="array", @OA\Items(ref="#/components/schemas/WealthValue"), nullable=true),
- *     @OA\Property(property="currentValue", ref="#/components/schemas/WealthValue", nullable=true),
- *     @OA\Property(property="user_id", type="integer"),
+ *     @OA\Property(property="currentValue", ref="#/components/schemas/WealthValue", nullable=true, description="The value with the latest date"),
+ *     @OA\Property(property="user_id", type="string", format="uuid"),
  *     @OA\Property(property="created_at", type="string", format="date-time"),
  *     @OA\Property(property="updated_at", type="string", format="date-time")
  * )

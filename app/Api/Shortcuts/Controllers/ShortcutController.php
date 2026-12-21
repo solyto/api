@@ -22,6 +22,8 @@ class ShortcutController
      * @OA\Get(
      *     path="/shortcuts",
      *     operationId="shortcutIndex",
+     *     summary="List shortcuts",
+     *     description="Returns the links the user pinned to the start page, in display order.",
      *     tags={"Shortcuts"},
      *     security={{"sanctum":{}}},
      *
@@ -49,11 +51,13 @@ class ShortcutController
      * @OA\Get(
      *     path="/shortcuts/{shortcut}",
      *     operationId="shortcutShow",
+     *     summary="Get a shortcut",
+     *     description="Returns one shortcut.",
      *     tags={"Shortcuts"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="shortcut",
+     *         name="shortcut", description="A shortcut id from shortcutIndex.",
      *         in="path",
      *         required=true,
      *
@@ -88,6 +92,8 @@ class ShortcutController
      * @OA\Post(
      *     path="/shortcuts",
      *     operationId="shortcutStore",
+     *     summary="Pin a shortcut",
+     *     description="Adds a link to the user's start page. To save a bookmark without pinning it, use libraryLinkStore.",
      *     tags={"Shortcuts"},
      *     security={{"sanctum":{}}},
      *
@@ -97,9 +103,9 @@ class ShortcutController
      *         @OA\JsonContent(
      *             required={"title", "url"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="url", type="string", maxLength=255),
-     *             @OA\Property(property="order", type="integer", nullable=true)
+     *             @OA\Property(property="title", description="Label.", type="string", maxLength=255),
+     *             @OA\Property(property="url", description="The link.", type="string", maxLength=255),
+     *             @OA\Property(property="order", description="Position, lowest first; usually set with shortcutReorder.", type="integer", nullable=true)
      *         )
      *     ),
      *
@@ -131,11 +137,13 @@ class ShortcutController
      * @OA\Put(
      *     path="/shortcuts/{shortcut}",
      *     operationId="shortcutUpdate",
+     *     summary="Update a shortcut",
+     *     description="Changes only the fields sent.",
      *     tags={"Shortcuts"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="shortcut",
+     *         name="shortcut", description="A shortcut id from shortcutIndex.",
      *         in="path",
      *         required=true,
      *
@@ -147,9 +155,9 @@ class ShortcutController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="url", type="string", maxLength=255),
-     *             @OA\Property(property="order", type="integer", nullable=true)
+     *             @OA\Property(property="title", description="Label.", type="string", maxLength=255),
+     *             @OA\Property(property="url", description="The link.", type="string", maxLength=255),
+     *             @OA\Property(property="order", description="Position, lowest first.", type="integer", nullable=true)
      *         )
      *     ),
      *
@@ -187,6 +195,7 @@ class ShortcutController
      * @OA\Put(
      *     path="/shortcuts/reorder",
      *     operationId="shortcutReorder",
+     *     description="Sets the display order of the shortcuts: the first id comes first.",
      *     summary="Reorder shortcuts",
      *     tags={"Shortcuts"},
      *     security={{"sanctum": {}}},
@@ -228,11 +237,13 @@ class ShortcutController
      * @OA\Delete(
      *     path="/shortcuts/{shortcut}",
      *     operationId="shortcutDestroy",
+     *     summary="Remove a shortcut",
+     *     description="Removes a link from the user's start page.",
      *     tags={"Shortcuts"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="shortcut",
+     *         name="shortcut", description="A shortcut id from shortcutIndex.",
      *         in="path",
      *         required=true,
      *

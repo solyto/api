@@ -24,7 +24,8 @@ class TodoController
      * @OA\Get(
      *     path="/todos",
      *     operationId="todoIndex",
-     *     summary="List todos",
+     *     summary="List open todos",
+     *     description="Returns all of the user's open todos with category, tags and subtasks, in no particular order. Completed todos are left out, except ones changed in the last 5 minutes; use todoListDueDate to see completed todos that have a due date.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
@@ -52,7 +53,8 @@ class TodoController
      * @OA\Get(
      *     path="/todos/due-date",
      *     operationId="todoListDueDate",
-     *     summary="List todos by due date",
+     *     summary="List todos with a recent or upcoming due date",
+     *     description="Returns every todo, open or completed, due 30 days ago or later (no upper limit), for a calendar view. Category, tags and subtasks are not included, and todos without a due date are left out; use todoIndex for those.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
@@ -80,14 +82,15 @@ class TodoController
      * @OA\Get(
      *     path="/todos/{todo}",
      *     operationId="todoShow",
-     *     summary="Get todo by ID",
+     *     summary="Get a todo",
+     *     description="Returns one todo with its category, tags and subtasks.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="todo",
      *         in="path",
-     *         description="Todo ID",
+     *         description="A todo id from todoIndex or todoListDueDate.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -121,7 +124,8 @@ class TodoController
      * @OA\Post(
      *     path="/todos",
      *     operationId="todoStore",
-     *     summary="Create a new todo",
+     *     summary="Create a todo",
+     *     description="Creates an open todo. The title is parsed for shortcuts, which are removed from it: #name adds that tag, /name sets that category (both are created when missing), due:today|tomorrow|YYYY-MM-DD|DD.MM.YYYY sets the due date, repeat:daily|weekly|monthly|yearly makes it recurring (only with a due date), link:URL sets the link.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
@@ -131,19 +135,19 @@ class TodoController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="description", type="string", maxLength=1000, nullable=true),
-     *             @OA\Property(property="link", type="string", maxLength=2048, nullable=true),
-     *             @OA\Property(property="priority", type="string", enum={"low","medium","high"}),
-     *             @OA\Property(property="due_at", type="string", format="date-time", nullable=true),
-     *             @OA\Property(property="status", type="string", enum={"backlog","pending","in-progress","waiting","almost-done"}),
-     *             @OA\Property(property="progress", type="integer", minimum=0, maximum=100, nullable=true),
-     *             @OA\Property(property="effort", type="string", enum={"low","medium","high"}, nullable=true),
-     *             @OA\Property(property="category_id", type="integer", nullable=true),
-     *             @OA\Property(property="tags", type="array", @OA\Items(type="integer"), nullable=true),
-     *             @OA\Property(property="recurrence_frequency", type="string", enum={"daily","weekly","monthly","yearly"}, nullable=true),
-     *             @OA\Property(property="recurrence_interval", type="integer", minimum=1, maximum=365),
-     *             @OA\Property(property="recurrence_ends_at", type="string", nullable=true)
+     *             @OA\Property(property="title", type="string", maxLength=255, description="What to do; may contain the shortcuts listed in the operation description."),
+     *             @OA\Property(property="description", type="string", maxLength=1000, nullable=true, description="Longer free-text notes."),
+     *             @OA\Property(property="link", type="string", maxLength=2048, nullable=true, description="A URL related to the todo."),
+     *             @OA\Property(property="priority", type="string", enum={"low","medium","high"}, default="medium", description="Priority."),
+     *             @OA\Property(property="due_at", type="string", nullable=true, example="2026-12-24", description="Due date: YYYY-MM-DD, DD.MM.YYYY, today or tomorrow. Dates only, no time."),
+     *             @OA\Property(property="status", type="string", enum={"backlog","pending","in-progress","waiting","almost-done"}, default="pending", description="Workflow status; completion is is_completed, not a status."),
+     *             @OA\Property(property="progress", type="integer", minimum=0, maximum=100, nullable=true, default=0, description="Progress in percent."),
+     *             @OA\Property(property="effort", type="string", enum={"low","medium","high"}, nullable=true, description="Estimated effort."),
+     *             @OA\Property(property="category_id", type="integer", nullable=true, description="A category id from todoCategoryIndex. Overrides a /name shortcut in the title."),
+     *             @OA\Property(property="tags", type="array", @OA\Items(type="integer"), nullable=true, description="Tag ids from tagIndex; tags from #name shortcuts are added to these."),
+     *             @OA\Property(property="recurrence_frequency", type="string", enum={"daily","weekly","monthly","yearly"}, nullable=true, description="Repeat the todo: when it is completed, the next one is created with the next due date. Ignored without due_at."),
+     *             @OA\Property(property="recurrence_interval", type="integer", minimum=1, maximum=365, default=1, description="Repeat every N days/weeks/months/years."),
+     *             @OA\Property(property="recurrence_ends_at", type="string", nullable=true, example="2027-06-30", description="Last date a repetition may be due on (YYYY-MM-DD). Ignored without due_at.")
      *         )
      *     ),
      *
@@ -173,14 +177,15 @@ class TodoController
      * @OA\Put(
      *     path="/todos/{todo}",
      *     operationId="todoUpdate",
-     *     summary="Update a todo",
+     *     summary="Update or complete a todo",
+     *     description="Changes only the fields sent. Send is_completed=true to complete a todo; completing a recurring todo creates its next occurrence. The title is stored as sent (no shortcut parsing), and tags replaces all of the todo's tags.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="todo",
      *         in="path",
-     *         description="Todo ID",
+     *         description="A todo id from todoIndex or todoListDueDate.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -191,20 +196,20 @@ class TodoController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="description", type="string", maxLength=1000, nullable=true),
-     *             @OA\Property(property="link", type="string", maxLength=2048, nullable=true),
-     *             @OA\Property(property="priority", type="string", enum={"low","medium","high"}),
-     *             @OA\Property(property="due_at", type="string", format="date-time", nullable=true),
-     *             @OA\Property(property="status", type="string", enum={"backlog","pending","in-progress","waiting","almost-done"}),
-     *             @OA\Property(property="progress", type="integer", minimum=0, maximum=100, nullable=true),
-     *             @OA\Property(property="effort", type="string", enum={"low","medium","high"}, nullable=true),
-     *             @OA\Property(property="is_completed", type="boolean"),
-     *             @OA\Property(property="category_id", type="integer", nullable=true),
-     *             @OA\Property(property="tags", type="array", @OA\Items(type="integer"), nullable=true),
-     *             @OA\Property(property="recurrence_frequency", type="string", enum={"daily","weekly","monthly","yearly"}, nullable=true),
-     *             @OA\Property(property="recurrence_interval", type="integer", minimum=1, maximum=365),
-     *             @OA\Property(property="recurrence_ends_at", type="string", nullable=true)
+     *             @OA\Property(property="title", type="string", maxLength=255, description="What to do."),
+     *             @OA\Property(property="description", type="string", maxLength=1000, nullable=true, description="Longer free-text notes; empty clears them."),
+     *             @OA\Property(property="link", type="string", maxLength=2048, nullable=true, description="A URL related to the todo; empty clears it."),
+     *             @OA\Property(property="priority", type="string", enum={"low","medium","high"}, description="Priority."),
+     *             @OA\Property(property="due_at", type="string", nullable=true, example="2026-12-24", description="Due date: YYYY-MM-DD, DD.MM.YYYY, today or tomorrow; null removes it."),
+     *             @OA\Property(property="status", type="string", enum={"backlog","pending","in-progress","waiting","almost-done"}, description="Workflow status."),
+     *             @OA\Property(property="progress", type="integer", minimum=0, maximum=100, nullable=true, description="Progress in percent."),
+     *             @OA\Property(property="effort", type="string", enum={"low","medium","high"}, nullable=true, description="Estimated effort."),
+     *             @OA\Property(property="is_completed", type="boolean", description="true completes the todo, false reopens it."),
+     *             @OA\Property(property="category_id", type="integer", nullable=true, description="A category id from todoCategoryIndex; null removes the category."),
+     *             @OA\Property(property="tags", type="array", @OA\Items(type="integer"), nullable=true, description="Tag ids from tagIndex. Replaces all of the todo's tags; an empty array or null removes them."),
+     *             @OA\Property(property="recurrence_frequency", type="string", enum={"daily","weekly","monthly","yearly"}, nullable=true, description="Repeat the todo when it is completed; null stops repeating."),
+     *             @OA\Property(property="recurrence_interval", type="integer", minimum=1, maximum=365, description="Repeat every N days/weeks/months/years."),
+     *             @OA\Property(property="recurrence_ends_at", type="string", nullable=true, example="2027-06-30", description="Last date a repetition may be due on (YYYY-MM-DD).")
      *         )
      *     ),
      *
@@ -237,13 +242,14 @@ class TodoController
      *     path="/todos/{todo}",
      *     operationId="todoDestroy",
      *     summary="Delete a todo",
+     *     description="Deletes a todo and its subtasks permanently. To mark a todo as done, use todoUpdate with is_completed=true instead.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="todo",
      *         in="path",
-     *         description="Todo ID",
+     *         description="A todo id from todoIndex or todoListDueDate.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -253,11 +259,7 @@ class TodoController
      *         response=200,
      *         description="Todo deleted successfully",
      *
-     *         @OA\JsonContent(
-     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
-     *
-     *             @OA\Property(property="data", nullable=true)
-     *         )
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     ),
      *
      *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
@@ -277,13 +279,14 @@ class TodoController
      *     path="/todos/{todo}/subtasks",
      *     operationId="todoAddSubtask",
      *     summary="Add a subtask to a todo",
+     *     description="Adds an open checklist item to a todo.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="todo",
      *         in="path",
-     *         description="Todo ID",
+     *         description="A todo id from todoIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -295,7 +298,7 @@ class TodoController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string")
+     *             @OA\Property(property="title", type="string", description="The subtask's text.")
      *         )
      *     ),
      *
@@ -329,14 +332,15 @@ class TodoController
      * @OA\Put(
      *     path="/todos/{todo}/subtasks/{subtask}",
      *     operationId="todoUpdateSubtask",
-     *     summary="Update a subtask",
+     *     summary="Rename or check off a subtask",
+     *     description="Changes a subtask's title or completion; only the fields sent change. Completing every subtask does not complete the todo.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="todo",
      *         in="path",
-     *         description="Todo ID",
+     *         description="The id of the todo the subtask belongs to, from todoIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -345,7 +349,7 @@ class TodoController
      *     @OA\Parameter(
      *         name="subtask",
      *         in="path",
-     *         description="Subtask ID",
+     *         description="A subtask id from the todo's subtasks (todoShow or todoIndex).",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -356,8 +360,8 @@ class TodoController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string"),
-     *             @OA\Property(property="is_completed", type="boolean")
+     *             @OA\Property(property="title", type="string", description="The subtask's text."),
+     *             @OA\Property(property="is_completed", type="boolean", description="true checks the subtask off, false reopens it.")
      *         )
      *     ),
      *
@@ -396,13 +400,14 @@ class TodoController
      *     path="/todos/{todo}/subtasks/{subtask}",
      *     operationId="todoDestroySubtask",
      *     summary="Delete a subtask",
+     *     description="Removes a checklist item from a todo permanently.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="todo",
      *         in="path",
-     *         description="Todo ID",
+     *         description="The id of the todo the subtask belongs to, from todoIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="string", format="uuid")
@@ -411,7 +416,7 @@ class TodoController
      *     @OA\Parameter(
      *         name="subtask",
      *         in="path",
-     *         description="Subtask ID",
+     *         description="A subtask id from the todo's subtasks (todoShow or todoIndex).",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -421,11 +426,7 @@ class TodoController
      *         response=200,
      *         description="Subtask deleted successfully",
      *
-     *         @OA\JsonContent(
-     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
-     *
-     *             @OA\Property(property="data", nullable=true)
-     *         )
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     ),
      *
      *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))

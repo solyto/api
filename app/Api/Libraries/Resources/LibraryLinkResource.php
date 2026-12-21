@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="LibraryLink",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="title", type="string"),
  *     @OA\Property(property="url", type="string", format="uri"),
  *     @OA\Property(property="is_favorite", type="boolean"),

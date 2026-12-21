@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="Friend",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid", description="The friend's user id"),
  *     @OA\Property(property="name", type="string"),
  *     @OA\Property(property="profile_image_path", type="string", format="uri", nullable=true)
  * )

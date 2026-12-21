@@ -21,7 +21,9 @@ class LibraryQuoteController
     /**
      * @OA\Get(
      *     path="/libraries/quotes",
-     *     operationId="listLibraryQuotes",
+     *     operationId="libraryQuoteIndex",
+     *     summary="List quotes",
+     *     description="Returns all of the user's saved quotes with tags, newest first. There is no search or paging; filter the result yourself.",
      *     tags={"Libraries - Quotes"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +52,9 @@ class LibraryQuoteController
     /**
      * @OA\Get(
      *     path="/libraries/quotes/{quote}",
-     *     operationId="showLibraryQuote",
+     *     operationId="libraryQuoteShow",
+     *     summary="Get a quote",
+     *     description="Returns one quote from the user's library.",
      *     tags={"Libraries - Quotes"},
      *     security={{"sanctum": {}}},
      *
@@ -58,7 +62,7 @@ class LibraryQuoteController
      *         name="quote",
      *         in="path",
      *         required=true,
-     *         description="Quote ID",
+     *         description="A quote id from libraryQuoteIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -91,7 +95,9 @@ class LibraryQuoteController
     /**
      * @OA\Get(
      *     path="/libraries/quotes/random",
-     *     operationId="randomLibraryQuote",
+     *     operationId="libraryQuoteRandom",
+     *     summary="Get a random quote",
+     *     description="Returns one random quote from the user's saved quotes.",
      *     tags={"Libraries - Quotes"},
      *     security={{"sanctum": {}}},
      *
@@ -124,7 +130,9 @@ class LibraryQuoteController
     /**
      * @OA\Post(
      *     path="/libraries/quotes",
-     *     operationId="storeLibraryQuote",
+     *     operationId="libraryQuoteStore",
+     *     summary="Add a quote",
+     *     description="Adds a quote to the user's library.",
      *     tags={"Libraries - Quotes"},
      *     security={{"sanctum": {}}},
      *
@@ -134,11 +142,11 @@ class LibraryQuoteController
      *         @OA\JsonContent(
      *             required={"quote"},
      *
-     *             @OA\Property(property="summary", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="author", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="quote", type="string"),
-     *             @OA\Property(property="source", type="string", maxLength=500, nullable=true),
-     *             @OA\Property(property="tags", type="array", @OA\Items(type="string"), nullable=true)
+     *             @OA\Property(property="summary", description="Short summary of the quote.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="author", description="Who said or wrote it.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="quote", description="The quote text.", type="string"),
+     *             @OA\Property(property="source", description="Where it is from, e.g. a book.", type="string", maxLength=500, nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex.", type="array", @OA\Items(type="string"), nullable=true)
      *         )
      *     ),
      *
@@ -167,7 +175,9 @@ class LibraryQuoteController
     /**
      * @OA\Put(
      *     path="/libraries/quotes/{quote}",
-     *     operationId="updateLibraryQuote",
+     *     operationId="libraryQuoteUpdate",
+     *     summary="Update a quote",
+     *     description="Changes only the fields sent.",
      *     tags={"Libraries - Quotes"},
      *     security={{"sanctum": {}}},
      *
@@ -175,7 +185,7 @@ class LibraryQuoteController
      *         name="quote",
      *         in="path",
      *         required=true,
-     *         description="Quote ID",
+     *         description="A quote id from libraryQuoteIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -184,11 +194,11 @@ class LibraryQuoteController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             @OA\Property(property="summary", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="author", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="quote", type="string"),
-     *             @OA\Property(property="source", type="string", maxLength=500, nullable=true),
-     *             @OA\Property(property="tags", type="array", @OA\Items(type="string"), nullable=true)
+     *             @OA\Property(property="summary", description="Short summary of the quote.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="author", description="Who said or wrote it.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="quote", description="The quote text.", type="string"),
+     *             @OA\Property(property="source", description="Where it is from, e.g. a book.", type="string", maxLength=500, nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex; replaces the entry's tags, [] or null removes them.", type="array", @OA\Items(type="string"), nullable=true)
      *         )
      *     ),
      *
@@ -220,7 +230,9 @@ class LibraryQuoteController
     /**
      * @OA\Delete(
      *     path="/libraries/quotes/{quote}",
-     *     operationId="destroyLibraryQuote",
+     *     operationId="libraryQuoteDestroy",
+     *     summary="Delete a quote",
+     *     description="Removes a quote from the user's library permanently.",
      *     tags={"Libraries - Quotes"},
      *     security={{"sanctum": {}}},
      *
@@ -228,7 +240,7 @@ class LibraryQuoteController
      *         name="quote",
      *         in="path",
      *         required=true,
-     *         description="Quote ID",
+     *         description="A quote id from libraryQuoteIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),

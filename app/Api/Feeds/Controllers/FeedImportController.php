@@ -18,6 +18,7 @@ class FeedImportController
      * @OA\Post(
      *     path="/feeds/import",
      *     operationId="feedImportStart",
+     *     x={"mcp": false},
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -69,6 +70,7 @@ class FeedImportController
      * @OA\Post(
      *     path="/feeds/import/select",
      *     operationId="feedImportSelect",
+     *     x={"mcp": false},
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -115,6 +117,8 @@ class FeedImportController
      * @OA\Get(
      *     path="/feeds/import/state",
      *     operationId="feedImportState",
+     *     summary="Get the state of the running feed import",
+     *     description="Returns the progress of the user's OPML feed import, started in the app.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *

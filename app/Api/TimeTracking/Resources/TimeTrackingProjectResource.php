@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\MissingValue;
  * @OA\Schema(
  *     schema="TimeTrackingProject",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="title", type="string"),
  *     @OA\Property(property="description", type="string", nullable=true),
  *     @OA\Property(property="color", type="string", nullable=true, description="Single project-colour authority, shared with the statistics endpoint."),

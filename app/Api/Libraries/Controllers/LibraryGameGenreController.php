@@ -21,7 +21,9 @@ class LibraryGameGenreController
     /**
      * @OA\Get(
      *     path="/libraries/games/genres",
-     *     operationId="listLibraryGameGenres",
+     *     operationId="libraryGameGenreIndex",
+     *     summary="List game genres",
+     *     description="Returns the genres the user created for games; assign them via the genres field of libraryGameStore and libraryGameUpdate.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +52,9 @@ class LibraryGameGenreController
     /**
      * @OA\Get(
      *     path="/libraries/games/genres/{genre}",
-     *     operationId="showLibraryGameGenre",
+     *     operationId="libraryGameGenreShow",
+     *     summary="Get a game genre",
+     *     description="Returns one genre.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -58,7 +62,7 @@ class LibraryGameGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryGameGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -89,7 +93,9 @@ class LibraryGameGenreController
     /**
      * @OA\Post(
      *     path="/libraries/games/genres",
-     *     operationId="storeLibraryGameGenre",
+     *     operationId="libraryGameGenreStore",
+     *     summary="Create a game genre",
+     *     description="Creates a genre for games.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -99,7 +105,7 @@ class LibraryGameGenreController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -128,7 +134,9 @@ class LibraryGameGenreController
     /**
      * @OA\Put(
      *     path="/libraries/games/genres/{genre}",
-     *     operationId="updateLibraryGameGenre",
+     *     operationId="libraryGameGenreUpdate",
+     *     summary="Rename a game genre",
+     *     description="Changes a genre's title.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -136,7 +144,7 @@ class LibraryGameGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryGameGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -147,7 +155,7 @@ class LibraryGameGenreController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -179,7 +187,9 @@ class LibraryGameGenreController
     /**
      * @OA\Delete(
      *     path="/libraries/games/genres/{genre}",
-     *     operationId="destroyLibraryGameGenre",
+     *     operationId="libraryGameGenreDestroy",
+     *     summary="Delete a game genre",
+     *     description="Deletes a genre; the games keep existing and only lose the genre.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -187,7 +197,7 @@ class LibraryGameGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryGameGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),

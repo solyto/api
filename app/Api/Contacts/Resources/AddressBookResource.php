@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="AddressBook",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="integer", description="The address book id, used as addressBookId"),
  *     @OA\Property(property="uri", type="string"),
  *     @OA\Property(property="name", type="string"),
  *     @OA\Property(property="description", type="string", nullable=true),

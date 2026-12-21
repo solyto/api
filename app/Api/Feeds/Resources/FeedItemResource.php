@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     @OA\Property(property="link", type="string", format="uri"),
  *     @OA\Property(property="description", type="string"),
  *     @OA\Property(property="image_url", type="string", format="uri", nullable=true),
- *     @OA\Property(property="feed_id", type="integer"),
+ *     @OA\Property(property="feed_id", type="string", format="uuid", description="The feed the item belongs to"),
  *     @OA\Property(property="published_at", type="string", format="date-time", nullable=true),
  *     @OA\Property(property="saved_link_id", type="string", format="uuid", nullable=true, description="ID of the user's library link with the same URL")
  * )

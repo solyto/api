@@ -19,6 +19,7 @@ class FriendController
      * @OA\Get(
      *     path="/friends",
      *     operationId="friendListFriends",
+     *     description="Returns the solyto users the user is friends with. Their id is the friend_id for sharing a calendar (calendarShareStore).",
      *     summary="List friends",
      *     tags={"Friends"},
      *     security={{"sanctum": {}}},
@@ -47,6 +48,7 @@ class FriendController
      * @OA\Get(
      *     path="/friends/requests",
      *     operationId="friendListFriendRequests",
+     *     x={"mcp": false},
      *     summary="List friend requests",
      *     tags={"Friends"},
      *     security={{"sanctum": {}}},
@@ -75,6 +77,7 @@ class FriendController
      * @OA\Post(
      *     path="/friends/requests",
      *     operationId="friendStoreFriendRequest",
+     *     x={"mcp": false},
      *     summary="Send friend request",
      *     tags={"Friends"},
      *     security={{"sanctum": {}}},
@@ -117,6 +120,7 @@ class FriendController
      * @OA\Put(
      *     path="/friends/requests/{friendRequest}/accept",
      *     operationId="friendAcceptFriendRequest",
+     *     x={"mcp": false},
      *     summary="Accept friend request",
      *     tags={"Friends"},
      *     security={{"sanctum": {}}},
@@ -158,6 +162,7 @@ class FriendController
      * @OA\Put(
      *     path="/friends/requests/{friendRequest}/reject",
      *     operationId="friendRejectFriendRequest",
+     *     x={"mcp": false},
      *     summary="Reject friend request",
      *     tags={"Friends"},
      *     security={{"sanctum": {}}},

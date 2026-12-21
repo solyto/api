@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="LibraryGame",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="title", type="string"),
  *     @OA\Property(property="rating", type="number", nullable=true),
  *     @OA\Property(property="cover", type="string", format="uri", nullable=true),

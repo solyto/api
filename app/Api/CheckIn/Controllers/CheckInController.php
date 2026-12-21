@@ -22,7 +22,9 @@ class CheckInController
      * @OA\Get(
      *     path="/check-in",
      *     operationId="checkInIndex",
-     *     tags={"Check-In"},
+     *     summary="List daily check-ins of the built-in trackers",
+     *     description="Returns one item per day with the values of the built-in trackers (mood, sleep, ...) as fields; the user's own trackers are not included. Prefer checkInValuesIndex, which covers every tracker.",
+     *     tags={"Check-in"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Response(
@@ -49,12 +51,13 @@ class CheckInController
      * @OA\Get(
      *     path="/check-in/marks",
      *     operationId="checkInMarks",
+     *     description="Returns the dates between from and to (inclusive, at most 366 days apart) that have at least one tracker value.",
      *     summary="List dates with a check-in",
-     *     tags={"Check-In"},
+     *     tags={"Check-in"},
      *     security={{"sanctum":{}}},
      *
-     *     @OA\Parameter(name="from", in="query", required=true, @OA\Schema(type="string", format="date")),
-     *     @OA\Parameter(name="to", in="query", required=true, @OA\Schema(type="string", format="date")),
+     *     @OA\Parameter(name="from", description="First date, YYYY-MM-DD.", in="query", required=true, @OA\Schema(type="string", format="date")),
+     *     @OA\Parameter(name="to", description="Last date, YYYY-MM-DD; not before from and at most 366 days after it.", in="query", required=true, @OA\Schema(type="string", format="date")),
      *
      *     @OA\Response(
      *         response=200,
@@ -82,7 +85,9 @@ class CheckInController
      * @OA\Post(
      *     path="/check-in",
      *     operationId="checkInStore",
-     *     tags={"Check-In"},
+     *     summary="Save a day's built-in tracker values",
+     *     description="Sets the built-in trackers' values for one day, one field per tracker key; fields left out stay as they are. Own trackers cannot be set here; prefer checkInValuesSet, which works for every tracker.",
+     *     tags={"Check-in"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\RequestBody(
@@ -91,18 +96,19 @@ class CheckInController
      *         @OA\JsonContent(
      *             required={"date"},
      *
-     *             @OA\Property(property="date", type="string", format="date"),
-     *             @OA\Property(property="mood", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="water", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="sleep", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="dreams", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="work", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="sports", type="integer", enum={1,2,3,4,5,6}, nullable=true),
-     *             @OA\Property(property="food_quality", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="food_amount", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="menstruation", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="alcohol", type="integer", enum={1,2,3,4,5}, nullable=true),
-     *             @OA\Property(property="smoking", type="integer", enum={1,2,3,4,5}, nullable=true)
+     *             @OA\Property(property="date", description="The day, YYYY-MM-DD.", type="string", format="date"),
+     *             @OA\Property(property="mood", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="water", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="sleep", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="dreams", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="work", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="sports", description="Sport done: 1-6 (one of the user's selected sports); null clears it.", type="integer", enum={1,2,3,4,5,6}, nullable=true),
+     *             @OA\Property(property="food_quality", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="food_amount", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="menstruation", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="alcohol", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="smoking", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true),
+     *             @OA\Property(property="social_life", description="1 (worst) to 5 (best); null clears it.", type="integer", enum={1,2,3,4,5}, nullable=true)
      *         )
      *     ),
      *
@@ -143,12 +149,13 @@ class CheckInController
      * @OA\Get(
      *     path="/check-in/values",
      *     operationId="checkInValuesIndex",
+     *     description="Returns one item per tracker and day that has a value, for built-in and own trackers. Without from/to, every value of the user. Tracker names and types are in checkInTrackerIndex.",
      *     summary="List the values of all of the user's trackers, optionally within a date range",
      *     tags={"Check-in"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="from", in="query", required=false, description="First day, inclusive", @OA\Schema(type="string", format="date")),
-     *     @OA\Parameter(name="to", in="query", required=false, description="Last day, inclusive", @OA\Schema(type="string", format="date")),
+     *     @OA\Parameter(name="from", in="query", required=false, description="First day, YYYY-MM-DD, inclusive.", @OA\Schema(type="string", format="date")),
+     *     @OA\Parameter(name="to", in="query", required=false, description="Last day, YYYY-MM-DD, inclusive.", @OA\Schema(type="string", format="date")),
      *
      *     @OA\Response(
      *         response=200,
@@ -176,8 +183,8 @@ class CheckInController
      * @OA\Put(
      *     path="/check-in/values",
      *     operationId="checkInValuesSet",
+     *     description="Saves the values of several trackers for one day, all together or not at all. Value ranges depend on the tracker type: scale 1-5, yes_no 1 (null for no), count 0-1000000, sport 1-6.",
      *     summary="Set or clear the values of one day in one go",
-     *     description="All values are saved together or not at all.",
      *     tags={"Check-in"},
      *     security={{"sanctum": {}}},
      *
@@ -187,9 +194,9 @@ class CheckInController
      *         @OA\JsonContent(
      *             required={"date", "values"},
      *
-     *             @OA\Property(property="date", type="string", format="date"),
+     *             @OA\Property(property="date", description="The day, YYYY-MM-DD.", type="string", format="date"),
      *             @OA\Property(
-     *                 property="values",
+     *                 property="values", description="One entry per tracker: tracker_id from checkInTrackerIndex (each at most once) and value, null to clear it.",
      *                 type="array",
      *                 minItems=1,
      *                 maxItems=100,

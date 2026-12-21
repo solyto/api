@@ -45,13 +45,14 @@ class AuthController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             required={"name","email","password"},
+     *             required={"name","email","password","password_confirmation"},
      *
      *             @OA\Property(property="name", type="string", maxLength=255),
      *             @OA\Property(property="email", type="string", format="email", maxLength=255),
      *             @OA\Property(property="password", type="string"),
      *             @OA\Property(property="password_confirmation", type="string"),
-     *             @OA\Property(property="language", type="string", enum={"en","de","fr","es","it","ru"})
+     *             @OA\Property(property="language", type="string", enum={"en","de","fr","es","it","ru"}),
+     *             @OA\Property(property="platform", type="string", enum={"web","mobile","desktop"}, nullable=true, description="Client platform the verification email links to; defaults to web.")
      *         )
      *     ),
      *
@@ -88,7 +89,8 @@ class AuthController
      *             required={"email","password"},
      *
      *             @OA\Property(property="email", type="string", format="email"),
-     *             @OA\Property(property="password", type="string")
+     *             @OA\Property(property="password", type="string"),
+     *             @OA\Property(property="platform", type="string", enum={"web","mobile","desktop"}, nullable=true, description="Client platform; picks the kind of token issued, defaults to web.")
      *         )
      *     ),
      *

@@ -21,7 +21,9 @@ class LibraryMusicGenreController
     /**
      * @OA\Get(
      *     path="/libraries/music/genres",
-     *     operationId="listLibraryMusicGenres",
+     *     operationId="libraryMusicGenreIndex",
+     *     summary="List music genres",
+     *     description="Returns the genres the user created for music releases; assign them via the genres field of libraryMusicStore and libraryMusicUpdate.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +52,9 @@ class LibraryMusicGenreController
     /**
      * @OA\Get(
      *     path="/libraries/music/genres/{genre}",
-     *     operationId="showLibraryMusicGenre",
+     *     operationId="libraryMusicGenreShow",
+     *     summary="Get a music genre",
+     *     description="Returns one genre.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -58,7 +62,7 @@ class LibraryMusicGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryMusicGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -89,7 +93,9 @@ class LibraryMusicGenreController
     /**
      * @OA\Post(
      *     path="/libraries/music/genres",
-     *     operationId="storeLibraryMusicGenre",
+     *     operationId="libraryMusicGenreStore",
+     *     summary="Create a music genre",
+     *     description="Creates a genre for music releases.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -99,7 +105,7 @@ class LibraryMusicGenreController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -128,7 +134,9 @@ class LibraryMusicGenreController
     /**
      * @OA\Put(
      *     path="/libraries/music/genres/{genre}",
-     *     operationId="updateLibraryMusicGenre",
+     *     operationId="libraryMusicGenreUpdate",
+     *     summary="Rename a music genre",
+     *     description="Changes a genre's title.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -136,7 +144,7 @@ class LibraryMusicGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryMusicGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -145,7 +153,8 @@ class LibraryMusicGenreController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             required={"title"},
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -177,7 +186,9 @@ class LibraryMusicGenreController
     /**
      * @OA\Delete(
      *     path="/libraries/music/genres/{genre}",
-     *     operationId="destroyLibraryMusicGenre",
+     *     operationId="libraryMusicGenreDestroy",
+     *     summary="Delete a music genre",
+     *     description="Deletes a genre; the music releases keep existing and only lose the genre.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -185,7 +196,7 @@ class LibraryMusicGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryMusicGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),

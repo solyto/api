@@ -26,6 +26,7 @@ class GoalController
      * @OA\Get(
      *     path="/goals",
      *     operationId="goalIndex",
+     *     description="Returns the user's goals on check-in trackers, each with progress for the current day, week or month and whether it is met.",
      *     summary="List the user's goals with their progress",
      *     tags={"Goals"},
      *     security={{"sanctum": {}}},
@@ -57,6 +58,7 @@ class GoalController
      * @OA\Post(
      *     path="/goals",
      *     operationId="goalStore",
+     *     description="Creates a target on a check-in tracker, e.g. at least 3 sport days a week or at most 2 alcohol days a week. What is measured depends on the tracker type: days with an entry for yes_no and sport, the total for count, the average for scale.",
      *     summary="Create a goal",
      *     tags={"Goals"},
      *     security={{"sanctum": {}}},
@@ -67,12 +69,12 @@ class GoalController
      *         @OA\JsonContent(
      *             required={"source", "period", "comparison", "target"},
      *
-     *             @OA\Property(property="source", type="string", enum={"check_in_tracker"}),
-     *             @OA\Property(property="check_in_tracker_id", type="integer", description="Required for source check_in_tracker"),
-     *             @OA\Property(property="period", type="string", enum={"day", "week", "month"}),
-     *             @OA\Property(property="comparison", type="string", enum={"at_least", "at_most"}),
-     *             @OA\Property(property="target", type="number"),
-     *             @OA\Property(property="notify_when_reached", type="boolean")
+     *             @OA\Property(property="source", description="Always check_in_tracker.", type="string", enum={"check_in_tracker"}),
+     *             @OA\Property(property="check_in_tracker_id", type="integer", description="A tracker id from checkInTrackerIndex."),
+     *             @OA\Property(property="period", description="The period the target applies to.", type="string", enum={"day", "week", "month"}),
+     *             @OA\Property(property="comparison", description="at_least or at_most the target.", type="string", enum={"at_least", "at_most"}),
+     *             @OA\Property(property="target", description="The target number of days, total or average for the period.", type="number"),
+     *             @OA\Property(property="notify_when_reached", description="Notify the user when the goal is met.", type="boolean")
      *         )
      *     ),
      *
@@ -101,21 +103,22 @@ class GoalController
      * @OA\Put(
      *     path="/goals/{goal}",
      *     operationId="goalUpdate",
+     *     description="Changes only the fields sent; the tracker cannot change.",
      *     summary="Update a goal; the tracker can't change",
      *     tags={"Goals"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="goal", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="goal", description="A goal id from goalIndex.", in="path", required=true, @OA\Schema(type="integer")),
      *
      *     @OA\RequestBody(
      *         required=true,
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="period", type="string", enum={"day", "week", "month"}),
-     *             @OA\Property(property="comparison", type="string", enum={"at_least", "at_most"}),
-     *             @OA\Property(property="target", type="number"),
-     *             @OA\Property(property="notify_when_reached", type="boolean")
+     *             @OA\Property(property="period", description="The period the target applies to.", type="string", enum={"day", "week", "month"}),
+     *             @OA\Property(property="comparison", description="at_least or at_most the target.", type="string", enum={"at_least", "at_most"}),
+     *             @OA\Property(property="target", description="The target number of days, total or average for the period.", type="number"),
+     *             @OA\Property(property="notify_when_reached", description="Notify the user when the goal is met.", type="boolean")
      *         )
      *     ),
      *
@@ -147,11 +150,12 @@ class GoalController
      * @OA\Delete(
      *     path="/goals/{goal}",
      *     operationId="goalDestroy",
+     *     description="Deletes a goal; the tracker and its values are kept.",
      *     summary="Delete a goal",
      *     tags={"Goals"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="goal", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="goal", description="A goal id from goalIndex.", in="path", required=true, @OA\Schema(type="integer")),
      *
      *     @OA\Response(response=200, description="Goal deleted successfully", @OA\JsonContent(ref="#/components/schemas/SuccessResponse")),
      *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))

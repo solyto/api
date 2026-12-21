@@ -10,10 +10,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="Feed",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="title", type="string"),
  *     @OA\Property(property="url", type="string", format="uri"),
- *     @OA\Property(property="subscriber_count", type="integer"),
+ *     @OA\Property(property="subscriber_count", type="integer", description="Number of solyto users subscribed"),
  *     @OA\Property(property="created_at", type="string", format="date-time"),
  *     @OA\Property(property="updated_at", type="string", format="date-time")
  * )

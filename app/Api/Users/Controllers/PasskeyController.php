@@ -19,7 +19,7 @@ class PasskeyController
     /**
      * @OA\Post(
      *     path="/auth/passkey/authenticate-options",
-     *     operationId="passkeyAuthenticationOptions",
+     *     operationId="authPasskeyAuthenticationOptions",
      *     summary="Get WebAuthn options to sign in with a passkey",
      *     tags={"Auth"},
      *
@@ -52,7 +52,7 @@ class PasskeyController
     /**
      * @OA\Post(
      *     path="/auth/passkey/authenticate",
-     *     operationId="passkeyAuthenticate",
+     *     operationId="authPasskeyAuthenticate",
      *     summary="Sign in with a passkey",
      *     tags={"Auth"},
      *
@@ -121,7 +121,7 @@ class PasskeyController
     /**
      * @OA\Post(
      *     path="/auth/passkeys/register-options",
-     *     operationId="passkeyRegisterOptions",
+     *     operationId="authPasskeyRegisterOptions",
      *     summary="Get WebAuthn options to register a passkey",
      *     tags={"Auth"},
      *     security={{"sanctum": {}}},
@@ -173,7 +173,7 @@ class PasskeyController
     /**
      * @OA\Post(
      *     path="/auth/passkeys/register",
-     *     operationId="passkeyRegister",
+     *     operationId="authPasskeyRegister",
      *     summary="Register a passkey",
      *     tags={"Auth"},
      *     security={{"sanctum": {}}},
@@ -241,7 +241,7 @@ class PasskeyController
     /**
      * @OA\Get(
      *     path="/auth/passkeys",
-     *     operationId="passkeyIndex",
+     *     operationId="authPasskeyIndex",
      *     summary="List passkeys",
      *     tags={"Auth"},
      *     security={{"sanctum": {}}},
@@ -280,7 +280,7 @@ class PasskeyController
     /**
      * @OA\Put(
      *     path="/auth/passkeys/{passkey}",
-     *     operationId="passkeyUpdate",
+     *     operationId="authPasskeyUpdate",
      *     summary="Rename a passkey",
      *     tags={"Auth"},
      *     security={{"sanctum": {}}},
@@ -347,7 +347,7 @@ class PasskeyController
     /**
      * @OA\Delete(
      *     path="/auth/passkeys/{passkey}",
-     *     operationId="passkeyDestroy",
+     *     operationId="authPasskeyDestroy",
      *     summary="Delete a passkey",
      *     tags={"Auth"},
      *     security={{"sanctum": {}}},

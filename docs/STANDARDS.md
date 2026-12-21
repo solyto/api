@@ -212,6 +212,15 @@ operation (`OPENAPI_UNDOCUMENTED_ROUTES`, rule 2.2). At runtime the spec is
 read through `App\Shared\Services\OpenApiSpecService`, which builds
 `storage/api-docs/api-docs.json` on first use when it is missing.
 
+The annotations are also the MCP server's tool definitions: the MCP
+generator (backlog: `generate-mcp-tools-from-openapi-spec`) turns each
+exposed operation into a tool named after its `operationId` in snake_case,
+describes it with `summary` and `description`, and builds its input from the
+parameters and request body. A model that has never seen solyto picks and
+calls operations from that text alone, so rules 2.7–2.10 write it for a
+model. `tests/Unit/OpenApiLlmAuditTest.php` and
+`tests/Unit/OpenApiRequestBodyDriftTest.php` check them.
+
 ### 2.1 Operation paths are relative to `@OA\Server`
 
 `app/OpenApi/OpenApiSpec.php:12` declares `@OA\Server(url="/api/v1")`, so
@@ -296,16 +305,26 @@ raises itself without field errors (`FeedController::testFeed`,
 
 Check: `grep -rn 'response=422, description="Validation error"' app/Api/*/Controllers | grep -c 'schemas/ErrorResponse'` → 0.
 
-### 2.5 `operationId` is `<resource><Action>`, unique
+### 2.5 `operationId` is module first, `<module><Resource><Action>`, unique and stable
 
-Duplicate `operationId`s are invalid OpenAPI and break generated clients
-(and the MCP tools generated from the spec). Every operation has one and
-none repeats; operations follow `todoStore`, `listLibraryBooks`,
-`timeTrackingEntryDestroy` — a new one matches the file it is in.
+The `operationId` is the MCP tool name (`calendarEventStore` →
+`calendar_event_store`), so it starts with its module and tools group by
+module: `todoStore`, `calendarEventOccurrenceUpdate`, `libraryBookSearch`,
+`timeTrackingEntryDestroy`, `budgetValueIndex`. The allowed first words per
+tag are `OPENAPI_TAG_ID_PREFIXES` in `OpenApiLlmAuditTest`; Finances uses
+`budget` and `wealth`. Actions are the controller verbs (`Index`, `Show`,
+`Store`, `Update`, `Destroy`) or a plain verb for anything else
+(`Recommend`, `Search`, `Import`, `Reorder`). Every operation has one and
+none repeats: duplicates are invalid OpenAPI and break generated clients.
+
+Once released, an id does not change: renaming it renames an MCP tool and
+breaks its users. All ids were normalised once in job `chrissy`
+(2026-12-21, `listLibraryBooks` → `libraryBookIndex`, `storeWealthField` →
+`wealthFieldStore`, `passkeyIndex` → `authPasskeyIndex`, …).
 
 Check: `OpenApiSpecTest` (“gives every operation a unique operationId”)
-fails on a missing or duplicate id; swagger-php's own validation
-(“builds a valid spec …”) reports duplicates too.
+fails on a missing or duplicate id; `OpenApiLlmAuditTest` fails on an id
+that does not start with its tag's prefix.
 
 ### 2.6 Rules, request-body annotation and resource schema change in the same commit
 
@@ -318,8 +337,81 @@ only allow-listed entry in `ResourceSchemaDriftTest` is `StatisticsResource`
 
 Check: `php artisan test tests/Unit/ResourceSchemaDriftTest.php` compares
 each resource's top-level `@OA\Schema` properties with its `toArray()` keys
-(known drift is allow-listed in the test). `rules()` vs `@OA\RequestBody` has
-no check; the reviewer diffs them for the touched endpoint.
+(known drift is allow-listed in the test).
+`tests/Unit/OpenApiRequestBodyDriftTest.php` compares each JSON
+`@OA\RequestBody` (for a `GET`, the query parameters) with the `rules()` of
+the FormRequest on the route's action: the same top-level keys and the same
+`required` list (`required` or `present`, not `sometimes|required`; a
+`confirmed` key adds `<key>_confirmation`). A mismatch that is right on
+purpose, an action that validates inline, or a `rules()` that needs the
+route is listed in `OPENAPI_REQUEST_DRIFT` with the reason. Nested keys,
+types and enums are not compared; the reviewer diffs those for the touched
+endpoint.
+
+### 2.7 Every operation has a `summary` and a `description` written for a model
+
+`summary` is a short imperative phrase (“Create a todo”). `description` is
+one or two sentences: what the operation does, when to use it rather than
+the operation next to it, and what it does not do where that is a likely
+mistake (“Replaces all of the todo's tags”, “Deletes the category together
+with every note in it”, “It adds nothing to the library”). Name the other
+operation by its `operationId`. Concrete, no marketing, no UI wording.
+
+Good (`TodoController::listDueDate`): “Returns every todo, open or
+completed, due 30 days ago or later (no upper limit), for a calendar view.
+Category, tags and subtasks are not included, and todos without a due date
+are left out; use todoIndex for those.”
+
+If an operation cannot be described honestly because its behaviour is
+confusing, describe what it does and file a backlog entry; the annotation
+never describes behaviour the code does not have.
+
+Check: `OpenApiLlmAuditTest` (empty `OPENAPI_LLM_GAPS`); an `operationId`
+named in a description must exist.
+
+### 2.8 Every parameter and body field is described, with its provenance
+
+Every path and query parameter and every top-level body property has a
+`description`. Ids say where they come from (“A todo id from todoIndex.”,
+“The event's uri (not its id) from calendarEventIndex.”). Enums, formats
+(`date`, `uuid`), ranges (`minimum`/`maximum`, `maxLength`) and defaults
+are annotated where the FormRequest or the model has them. Dates say their
+format and timezone. Query filters, paging (`offset`/`limit`, `page`) and
+sorting are annotated wherever the action reads them, also when the
+controller reads them without a FormRequest. A success response that returns
+data declares a `data` schema; one whose `data` is null references the bare
+`SuccessResponse`. Binary responses declare their media type
+(`@OA\MediaType(mediaType="application/octet-stream")`).
+
+Check: `OpenApiLlmAuditTest`.
+
+### 2.9 One declared tag per module
+
+Every operation has exactly one tag, its module's, declared with a one-line
+`description` in `app/OpenApi/OpenApiSpec.php`. Tags become MCP toolsets.
+Libraries keep one tag per library type (`Libraries - Books`, …; owner
+decision, 2026-12-21) because one Libraries toolset would hold about 90
+tools. In-app notifications, notification settings and push subscriptions
+share `Notifications`.
+
+Check: `OpenApiLlmAuditTest` (“declares every operation tag …”).
+
+### 2.10 What the MCP server does not expose
+
+Whole areas are excluded by tag (or `METHOD /path`) in the MCP generator's
+central list in `config/mcp.php`: `Auth`, `Users`, `User Settings`,
+`Widgets`, `Telegram`, `Export`, `Health`, `Plugins`, `Integrations`
+(owner decision OQ-C, 2026-12-21). A single operation inside an exposed
+module is excluded with `x={"mcp": false}` in its own annotation: flows that
+take third-party credentials or URLs (external calendar accounts, calendar,
+contact and feed imports), push subscriptions and friend requests. Uploads
+(`multipart/form-data`) and binary responses are skipped by the generator
+and need no marking. A new operation that a model should not call gets
+`x={"mcp": false}` in the same commit; `x-mcp` is never `true`.
+
+Check: `OpenApiLlmAuditTest` mirrors the list in
+`OPENAPI_MCP_EXCLUDED_TAGS`/`OPENAPI_MCP_EXCLUDED_PATHS` and fails on an
+entry that matches no operation or an `x-mcp` value other than `false`.
 
 ## 3. Requests and validation
 
@@ -1163,6 +1255,14 @@ Check: `php artisan test tests/Unit/ClientContractTest.php`.
   the MCP tools and the widgets each call the owning module's services, as
   controllers do; the user-holding `IntegrationGateway` is dissolved. Domain
   modules still don't call each other's services (rule 12.8).
+- **OpenAPI annotations are checked, not just reviewed** (2026-12-21, job
+  `chrissy_openapi-spec-descriptive-enough-for-llms`): once the spec drives
+  the MCP tools, a body annotation that disagrees with its FormRequest is a
+  tool that can never succeed, so the drift is tested
+  (`OpenApiRequestBodyDriftTest`) instead of left to a 422 the model has to
+  recover from. The description audit (`OpenApiLlmAuditTest`) keeps an empty
+  baseline. Both are tests, not artisan commands, so `composer test` runs
+  them on every change (rules 2.6–2.10).
 - **Reference module is `app/Api/Todos/`.** Owner's statement (job
   `online`, 2026-10-10); when a rule and the Todos code disagree it is listed
   under Open questions, not silently resolved either way.

@@ -15,7 +15,8 @@ class PushNotificationController
     /**
      * @OA\Get(
      *     path="/notifications/push/vapid-key",
-     *     operationId="pushNotificationGetPublicKey",
+     *     operationId="notificationPushPublicKey",
+     *     x={"mcp": false},
      *     summary="Get VAPID public key",
      *     tags={"Notifications"},
      *     security={{"sanctum": {}}},
@@ -43,7 +44,8 @@ class PushNotificationController
     /**
      * @OA\Post(
      *     path="/notifications/push/subscribe",
-     *     operationId="pushNotificationSubscribe",
+     *     operationId="notificationPushSubscribe",
+     *     x={"mcp": false},
      *     summary="Subscribe to push notifications",
      *     tags={"Notifications"},
      *     security={{"sanctum": {}}},
@@ -93,7 +95,8 @@ class PushNotificationController
     /**
      * @OA\Post(
      *     path="/notifications/push/unsubscribe",
-     *     operationId="pushNotificationUnsubscribe",
+     *     operationId="notificationPushUnsubscribe",
+     *     x={"mcp": false},
      *     summary="Unsubscribe from push notifications",
      *     tags={"Notifications"},
      *     security={{"sanctum": {}}},

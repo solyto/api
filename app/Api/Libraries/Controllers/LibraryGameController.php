@@ -24,7 +24,9 @@ class LibraryGameController
     /**
      * @OA\Get(
      *     path="/libraries/games",
-     *     operationId="listLibraryGames",
+     *     operationId="libraryGameIndex",
+     *     summary="List games",
+     *     description="Returns all video and board games in the user's library with genres and tags, sorted by title. There is no search or paging; filter the result yourself.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -53,7 +55,9 @@ class LibraryGameController
     /**
      * @OA\Get(
      *     path="/libraries/games/{game}",
-     *     operationId="showLibraryGame",
+     *     operationId="libraryGameShow",
+     *     summary="Get a game",
+     *     description="Returns one game from the user's library.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -61,7 +65,7 @@ class LibraryGameController
      *         name="game",
      *         in="path",
      *         required=true,
-     *         description="Game ID",
+     *         description="A game id from libraryGameIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -94,7 +98,9 @@ class LibraryGameController
     /**
      * @OA\Post(
      *     path="/libraries/games",
-     *     operationId="storeLibraryGame",
+     *     operationId="libraryGameStore",
+     *     summary="Add a game",
+     *     description="Adds a game to the user's library.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -104,21 +110,21 @@ class LibraryGameController
      *         @OA\JsonContent(
      *             required={"title", "platform"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="cover_path", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="started_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="finished_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="publication_year", type="integer", nullable=true),
-     *             @OA\Property(property="platform", type="string", enum={"pc", "playstation", "xbox", "nintendo", "mobile", "boardgame", "other"}),
-     *             @OA\Property(property="developer", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="publisher", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="playtime_hours", type="integer", minimum=0, nullable=true),
-     *             @OA\Property(property="completed", type="boolean", nullable=true),
-     *             @OA\Property(property="wishlist", type="boolean", nullable=true),
-     *             @OA\Property(property="genres", type="array", @OA\Items(type="integer"), nullable=true),
-     *             @OA\Property(property="tags", type="array", @OA\Items(type="string"), nullable=true)
+     *             @OA\Property(property="title", description="Game title.", type="string", maxLength=255),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a cover image; it is downloaded and stored by solyto.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="link", description="URL of a page about it.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="started_at", description="Date started, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="finished_at", description="Date finished, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="publication_year", description="Year of release, e.g. 2019.", type="integer", nullable=true),
+     *             @OA\Property(property="platform", description="pc, playstation, xbox, nintendo, mobile, boardgame or other.", type="string", enum={"pc", "playstation", "xbox", "nintendo", "mobile", "boardgame", "other"}),
+     *             @OA\Property(property="developer", description="Developer studio.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="publisher", description="Publisher.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="playtime_hours", description="Hours played.", type="integer", minimum=0, nullable=true),
+     *             @OA\Property(property="completed", description="Whether the user finished the game.", type="boolean", nullable=true),
+     *             @OA\Property(property="wishlist", description="true for an entry the user wants but does not own yet.", type="boolean", nullable=true),
+     *             @OA\Property(property="genres", description="Genre ids from libraryGameGenreIndex.", type="array", @OA\Items(type="integer"), nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex.", type="array", @OA\Items(type="string"), nullable=true)
      *         )
      *     ),
      *
@@ -147,7 +153,9 @@ class LibraryGameController
     /**
      * @OA\Put(
      *     path="/libraries/games/{game}",
-     *     operationId="updateLibraryGame",
+     *     operationId="libraryGameUpdate",
+     *     summary="Update a game",
+     *     description="Changes only the fields sent.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -155,7 +163,7 @@ class LibraryGameController
      *         name="game",
      *         in="path",
      *         required=true,
-     *         description="Game ID",
+     *         description="A game id from libraryGameIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -164,21 +172,21 @@ class LibraryGameController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="cover_path", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="started_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="finished_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="publication_year", type="integer", nullable=true),
-     *             @OA\Property(property="platform", type="string", enum={"pc", "playstation", "xbox", "nintendo", "mobile", "boardgame", "other"}),
-     *             @OA\Property(property="developer", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="publisher", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="playtime_hours", type="integer", minimum=0, nullable=true),
-     *             @OA\Property(property="completed", type="boolean", nullable=true),
-     *             @OA\Property(property="wishlist", type="boolean", nullable=true),
-     *             @OA\Property(property="genres", type="array", @OA\Items(type="integer"), nullable=true),
-     *             @OA\Property(property="tags", type="array", @OA\Items(type="string"), nullable=true)
+     *             @OA\Property(property="title", description="Game title.", type="string", maxLength=255),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a cover image; it is downloaded and stored by solyto.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="link", description="URL of a page about it.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="started_at", description="Date started, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="finished_at", description="Date finished, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="publication_year", description="Year of release, e.g. 2019.", type="integer", nullable=true),
+     *             @OA\Property(property="platform", description="pc, playstation, xbox, nintendo, mobile, boardgame or other.", type="string", enum={"pc", "playstation", "xbox", "nintendo", "mobile", "boardgame", "other"}),
+     *             @OA\Property(property="developer", description="Developer studio.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="publisher", description="Publisher.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="playtime_hours", description="Hours played.", type="integer", minimum=0, nullable=true),
+     *             @OA\Property(property="completed", description="Whether the user finished the game.", type="boolean", nullable=true),
+     *             @OA\Property(property="wishlist", description="true for an entry the user wants but does not own yet.", type="boolean", nullable=true),
+     *             @OA\Property(property="genres", description="Genre ids from libraryGameGenreIndex; replaces the entry's genres, [] or null removes them.", type="array", @OA\Items(type="integer"), nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex; replaces the entry's tags, [] or null removes them.", type="array", @OA\Items(type="string"), nullable=true)
      *         )
      *     ),
      *
@@ -210,7 +218,9 @@ class LibraryGameController
     /**
      * @OA\Delete(
      *     path="/libraries/games/{game}",
-     *     operationId="destroyLibraryGame",
+     *     operationId="libraryGameDestroy",
+     *     summary="Delete a game",
+     *     description="Removes a game from the user's library permanently.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -218,7 +228,7 @@ class LibraryGameController
      *         name="game",
      *         in="path",
      *         required=true,
-     *         description="Game ID",
+     *         description="A game id from libraryGameIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -250,7 +260,9 @@ class LibraryGameController
     /**
      * @OA\Get(
      *     path="/libraries/games/search/{service}/{query}",
-     *     operationId="searchLibraryGames",
+     *     operationId="libraryGameSearch",
+     *     summary="Search an external database for games",
+     *     description="Searches Steam or BoardGameGeek and returns matches with the data to pre-fill libraryGameStore. It adds nothing to the library.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -258,7 +270,7 @@ class LibraryGameController
      *         name="service",
      *         in="path",
      *         required=true,
-     *         description="Search service (steam, bgg)",
+     *         description="Which external service to use: steam or bgg (BoardGameGeek).",
      *
      *         @OA\Schema(type="string", enum={"steam", "bgg"})
      *     ),
@@ -267,7 +279,7 @@ class LibraryGameController
      *         name="query",
      *         in="path",
      *         required=true,
-     *         description="Board game title to search for",
+     *         description="Search text, e.g. a title.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -301,7 +313,9 @@ class LibraryGameController
     /**
      * @OA\Post(
      *     path="/libraries/games/import/{service}",
-     *     operationId="importLibraryGame",
+     *     operationId="libraryGameImport",
+     *     summary="Fetch game details from a URL",
+     *     description="Reads a game page on an external service and returns its details to pre-fill libraryGameStore. It adds nothing to the library.",
      *     tags={"Libraries - Games"},
      *     security={{"sanctum": {}}},
      *
@@ -309,7 +323,7 @@ class LibraryGameController
      *          name="service",
      *          in="path",
      *          required=true,
-     *          description="Import service (steam, bgg)",
+     *          description="The service the URL belongs to: steam or bgg (BoardGameGeek).",
      *
      *          @OA\Schema(type="string", enum={"steam", "bgg"})
      *      ),
@@ -320,7 +334,7 @@ class LibraryGameController
      *         @OA\JsonContent(
      *             required={"url"},
      *
-     *             @OA\Property(property="url", type="string", format="uri", example="https://boardgamegeek.com/boardgame/example")
+     *             @OA\Property(property="url", description="URL of the game page on that service.", type="string", format="uri", example="https://boardgamegeek.com/boardgame/example")
      *         )
      *     ),
      *

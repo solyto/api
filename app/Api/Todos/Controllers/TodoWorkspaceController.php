@@ -24,6 +24,7 @@ class TodoWorkspaceController
      *     path="/todos/workspaces",
      *     operationId="todoWorkspaceIndex",
      *     summary="List todo workspaces",
+     *     description="Returns all of the user's todo workspaces with their categories. A workspace is a named group of todo categories (e.g. Work, Private) that the app shows together.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
@@ -51,14 +52,15 @@ class TodoWorkspaceController
      * @OA\Get(
      *     path="/todos/workspaces/{workspace}",
      *     operationId="todoWorkspaceShow",
-     *     summary="Get todo workspace by ID",
+     *     summary="Get a todo workspace",
+     *     description="Returns one workspace with its categories; it does not list todos.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="workspace",
      *         in="path",
-     *         description="Workspace ID",
+     *         description="A workspace id from todoWorkspaceIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -91,7 +93,8 @@ class TodoWorkspaceController
      * @OA\Post(
      *     path="/todos/workspaces",
      *     operationId="todoWorkspaceStore",
-     *     summary="Create a new todo workspace",
+     *     summary="Create a todo workspace",
+     *     description="Creates a workspace, optionally with categories in it.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
@@ -101,8 +104,8 @@ class TodoWorkspaceController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50),
-     *             @OA\Property(property="categories", type="array", @OA\Items(type="integer"))
+     *             @OA\Property(property="title", type="string", maxLength=50, description="The workspace's name."),
+     *             @OA\Property(property="categories", type="array", @OA\Items(type="integer"), description="Category ids from todoCategoryIndex to put in the workspace.")
      *         )
      *     ),
      *
@@ -132,13 +135,14 @@ class TodoWorkspaceController
      *     path="/todos/workspaces/{workspace}",
      *     operationId="todoWorkspaceUpdate",
      *     summary="Update a todo workspace",
+     *     description="Changes a workspace's title or is_hideable; only the fields sent change. Categories are changed with todoWorkspaceAttachCategories and todoWorkspaceDetachCategories.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="workspace",
      *         in="path",
-     *         description="Workspace ID",
+     *         description="A workspace id from todoWorkspaceIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -149,8 +153,8 @@ class TodoWorkspaceController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string", maxLength=50),
-     *             @OA\Property(property="is_hideable", type="boolean")
+     *             @OA\Property(property="title", type="string", maxLength=50, description="The workspace's name."),
+     *             @OA\Property(property="is_hideable", type="boolean", description="Display flag for the app: whether the workspace can be hidden. It does not change what the API returns.")
      *         )
      *     ),
      *
@@ -183,13 +187,14 @@ class TodoWorkspaceController
      *     path="/todos/workspaces/{workspace}",
      *     operationId="todoWorkspaceDestroy",
      *     summary="Delete a todo workspace",
+     *     description="Deletes a workspace. Its categories and their todos are kept.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="workspace",
      *         in="path",
-     *         description="Workspace ID",
+     *         description="A workspace id from todoWorkspaceIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -199,11 +204,7 @@ class TodoWorkspaceController
      *         response=200,
      *         description="Workspace deleted successfully",
      *
-     *         @OA\JsonContent(
-     *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
-     *
-     *             @OA\Property(property="data", nullable=true)
-     *         )
+     *         @OA\JsonContent(ref="#/components/schemas/SuccessResponse")
      *     ),
      *
      *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse"))
@@ -222,14 +223,15 @@ class TodoWorkspaceController
      * @OA\Post(
      *     path="/todos/workspaces/{workspace}/categories/attach",
      *     operationId="todoWorkspaceAttachCategories",
-     *     summary="Attach categories to a todo workspace",
+     *     summary="Add categories to a todo workspace",
+     *     description="Adds categories to a workspace and keeps the ones already in it. A category can be in several workspaces.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="workspace",
      *         in="path",
-     *         description="Workspace ID",
+     *         description="A workspace id from todoWorkspaceIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -246,7 +248,7 @@ class TodoWorkspaceController
      *                 type="array",
      *
      *                 @OA\Items(type="integer"),
-     *                 description="Array of category IDs to attach"
+     *                 description="Category ids from todoCategoryIndex to add; ones already in the workspace are skipped."
      *             )
      *         )
      *     ),
@@ -284,14 +286,15 @@ class TodoWorkspaceController
      * @OA\Post(
      *     path="/todos/workspaces/{workspace}/categories/detach",
      *     operationId="todoWorkspaceDetachCategories",
-     *     summary="Detach categories from a todo workspace",
+     *     summary="Remove categories from a todo workspace",
+     *     description="Takes categories out of a workspace; the categories and their todos are kept.",
      *     tags={"Todos"},
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="workspace",
      *         in="path",
-     *         description="Workspace ID",
+     *         description="A workspace id from todoWorkspaceIndex.",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
@@ -308,7 +311,7 @@ class TodoWorkspaceController
      *                 type="array",
      *
      *                 @OA\Items(type="integer"),
-     *                 description="Array of category IDs to detach"
+     *                 description="Category ids from the workspace's categories to remove."
      *             )
      *         )
      *     ),

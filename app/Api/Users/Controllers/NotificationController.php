@@ -16,7 +16,8 @@ class NotificationController
      * @OA\Get(
      *     path="/notifications",
      *     operationId="notificationList",
-     *     summary="List notifications",
+     *     summary="List unread notifications",
+     *     description="Returns the user's unread in-app notifications (alerts, shared calendars, friend requests, releases, ...), newest first.",
      *     tags={"Notifications"},
      *     security={{"sanctum": {}}},
      *
@@ -44,6 +45,7 @@ class NotificationController
      * @OA\Put(
      *     path="/notifications/{notification}/read",
      *     operationId="notificationMarkRead",
+     *     description="Marks one in-app notification as read; it then no longer appears in notificationList.",
      *     summary="Mark notification as read",
      *     tags={"Notifications"},
      *     security={{"sanctum": {}}},
@@ -51,7 +53,7 @@ class NotificationController
      *     @OA\Parameter(
      *         name="notification",
      *         in="path",
-     *         description="Notification ID",
+     *         description="A notification id from notificationList.",
      *         required=true,
      *
      *         @OA\Schema(type="string")
@@ -80,6 +82,7 @@ class NotificationController
      * @OA\Post(
      *     path="/notifications/read-all",
      *     operationId="notificationMarkAllRead",
+     *     description="Marks all of the user's unread in-app notifications as read.",
      *     summary="Mark all notifications as read",
      *     tags={"Notifications"},
      *     security={{"sanctum": {}}},

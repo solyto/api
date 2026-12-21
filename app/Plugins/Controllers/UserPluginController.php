@@ -18,7 +18,7 @@ class UserPluginController
     /**
      * @OA\Get(
      *     path="/users/me/plugins",
-     *     operationId="userPluginIndex",
+     *     operationId="pluginIndex",
      *     summary="List all plugins with their state for the current user",
      *     tags={"Plugins"},
      *     security={{"sanctum": {}}},
@@ -46,7 +46,7 @@ class UserPluginController
     /**
      * @OA\Get(
      *     path="/users/me/plugins/{plugin}",
-     *     operationId="userPluginShow",
+     *     operationId="pluginShow",
      *     summary="Get a plugin's state for the current user",
      *     tags={"Plugins"},
      *     security={{"sanctum": {}}},
@@ -84,7 +84,7 @@ class UserPluginController
     /**
      * @OA\Put(
      *     path="/users/me/plugins/{plugin}",
-     *     operationId="userPluginUpdate",
+     *     operationId="pluginUpdate",
      *     summary="Create or update a plugin's configuration for the current user",
      *     tags={"Plugins"},
      *     security={{"sanctum": {}}},
@@ -135,7 +135,7 @@ class UserPluginController
     /**
      * @OA\Get(
      *     path="/plugins/ai/providers",
-     *     operationId="aiProviderIndex",
+     *     operationId="pluginAiProviderIndex",
      *     summary="List AI providers and their models",
      *     tags={"Plugins"},
      *     security={{"sanctum": {}}},

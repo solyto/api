@@ -22,6 +22,8 @@ class TimeTrackingCategoryController
      * @OA\Get(
      *     path="/time-tracking/categories",
      *     operationId="timeTrackingCategoryIndex",
+     *     summary="List time-tracking categories",
+     *     description="Returns the user's categories for grouping time-tracking projects (e.g. Client work, Learning); a project can be in several.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -49,6 +51,8 @@ class TimeTrackingCategoryController
      * @OA\Post(
      *     path="/time-tracking/categories",
      *     operationId="timeTrackingCategoryStore",
+     *     summary="Create a time-tracking category",
+     *     description="Creates a category; add projects to it with timeTrackingProjectUpdate (category_ids).",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -58,8 +62,8 @@ class TimeTrackingCategoryController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="color", type="string", maxLength=7, nullable=true)
+     *             @OA\Property(property="title", description="Category name.", type="string", maxLength=255),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF.", type="string", maxLength=7, nullable=true)
      *         )
      *     ),
      *
@@ -92,11 +96,13 @@ class TimeTrackingCategoryController
      * @OA\Put(
      *     path="/time-tracking/categories/{category}",
      *     operationId="timeTrackingCategoryUpdate",
+     *     summary="Update a time-tracking category",
+     *     description="Changes only the fields sent.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="category",
+     *         name="category", description="A category id from timeTrackingCategoryIndex.",
      *         in="path",
      *         required=true,
      *
@@ -108,8 +114,8 @@ class TimeTrackingCategoryController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="color", type="string", maxLength=7, nullable=true)
+     *             @OA\Property(property="title", description="Category name.", type="string", maxLength=255),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF.", type="string", maxLength=7, nullable=true)
      *         )
      *     ),
      *
@@ -144,11 +150,13 @@ class TimeTrackingCategoryController
      * @OA\Delete(
      *     path="/time-tracking/categories/{category}",
      *     operationId="timeTrackingCategoryDestroy",
+     *     summary="Delete a time-tracking category",
+     *     description="Deletes a category; its projects and entries are kept.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="category",
+     *         name="category", description="A category id from timeTrackingCategoryIndex.",
      *         in="path",
      *         required=true,
      *

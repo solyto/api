@@ -19,6 +19,8 @@ class WeatherController
      * @OA\Get(
      *     path="/weather/today",
      *     operationId="weatherToday",
+     *     summary="Get today's weather",
+     *     description="Returns today's forecast for the city in the user's settings, in their temperature unit. Without a configured city, data is {city: null, configured: false}.",
      *     tags={"Weather"},
      *     security={{"sanctum":{}}},
      *

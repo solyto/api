@@ -21,7 +21,9 @@ class LibraryLinkCategoryController
     /**
      * @OA\Get(
      *     path="/libraries/links/categories",
-     *     operationId="listLibraryLinkCategories",
+     *     operationId="libraryLinkCategoryIndex",
+     *     summary="List link categories",
+     *     description="Returns the user's categories for saved links, sorted by title.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +52,9 @@ class LibraryLinkCategoryController
     /**
      * @OA\Post(
      *     path="/libraries/links/categories",
-     *     operationId="storeLibraryLinkCategory",
+     *     operationId="libraryLinkCategoryStore",
+     *     summary="Create a link category",
+     *     description="Creates a category for saved links.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -60,8 +64,8 @@ class LibraryLinkCategoryController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="color", type="string", maxLength=255, nullable=true)
+     *             @OA\Property(property="title", description="Category name.", type="string", maxLength=255),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF.", type="string", maxLength=255, nullable=true)
      *         )
      *     ),
      *
@@ -90,7 +94,9 @@ class LibraryLinkCategoryController
     /**
      * @OA\Put(
      *     path="/libraries/links/categories/{category}",
-     *     operationId="updateLibraryLinkCategory",
+     *     operationId="libraryLinkCategoryUpdate",
+     *     summary="Update a link category",
+     *     description="Changes a link category's title or colour.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -98,7 +104,7 @@ class LibraryLinkCategoryController
      *         name="category",
      *         in="path",
      *         required=true,
-     *         description="Category ID",
+     *         description="A category id from libraryLinkCategoryIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -107,10 +113,9 @@ class LibraryLinkCategoryController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="color", type="string", maxLength=255, nullable=true)
+     *             @OA\Property(property="title", description="Category name.", type="string", maxLength=255),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF.", type="string", maxLength=255, nullable=true)
      *         )
      *     ),
      *
@@ -142,7 +147,9 @@ class LibraryLinkCategoryController
     /**
      * @OA\Delete(
      *     path="/libraries/links/categories/{category}",
-     *     operationId="destroyLibraryLinkCategory",
+     *     operationId="libraryLinkCategoryDestroy",
+     *     summary="Delete a link category and its links",
+     *     description="Deletes a link category together with every link in it, permanently. To keep the links, move them with libraryLinkUpdate first.",
      *     tags={"Libraries - Links"},
      *     security={{"sanctum": {}}},
      *
@@ -150,7 +157,7 @@ class LibraryLinkCategoryController
      *         name="category",
      *         in="path",
      *         required=true,
-     *         description="Category ID",
+     *         description="A category id from libraryLinkCategoryIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),

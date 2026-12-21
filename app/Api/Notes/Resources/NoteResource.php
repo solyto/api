@@ -11,11 +11,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="Note",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="title", type="string"),
- *     @OA\Property(property="content", type="string", nullable=true),
- *     @OA\Property(property="category_id", type="integer", nullable=true),
- *     @OA\Property(property="tags", type="array", @OA\Items(ref="#/components/schemas/Tag"), nullable=true),
+ *     @OA\Property(property="content", type="string", nullable=true, description="The body as HTML from the app's editor; notes imported from Markdown files keep their Markdown"),
+ *     @OA\Property(property="category_id", type="integer", nullable=true, description="The note category, null when uncategorised"),
+ *     @OA\Property(property="tags", type="array", @OA\Items(ref="#/components/schemas/Tag"), nullable=true, description="Left out by noteNewest, noteRecent and noteShow"),
  *     @OA\Property(property="is_favorite", type="boolean"),
  *     @OA\Property(property="created_at", type="string", format="date-time"),
  *     @OA\Property(property="updated_at", type="string", format="date-time")

@@ -27,7 +27,8 @@ class ImportController
     /**
      * @OA\Post(
      *     path="/calendars/import",
-     *     operationId="startCalendarsImport",
+     *     operationId="calendarImportStart",
+     *     x={"mcp": false},
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -71,7 +72,8 @@ class ImportController
     /**
      * @OA\Post(
      *     path="/calendars/import/select",
-     *     operationId="selectCalendarsForImport",
+     *     operationId="calendarImportSelect",
+     *     x={"mcp": false},
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -120,7 +122,7 @@ class ImportController
     /**
      * @OA\Post(
      *     path="/calendars/import/file",
-     *     operationId="startCalendarFileImport",
+     *     operationId="calendarImportFile",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -187,7 +189,9 @@ class ImportController
     /**
      * @OA\Get(
      *     path="/calendars/import/state",
-     *     operationId="getCalendarsImportState",
+     *     operationId="calendarImportState",
+     *     summary="Get the state of the running calendar import",
+     *     description="Returns the progress of the user's calendar import (from a CalDAV server or an .ics file), started in the app.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *

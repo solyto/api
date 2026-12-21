@@ -21,6 +21,7 @@ class NotesImportExportController
      *     path="/notes/import",
      *     operationId="noteImport",
      *     summary="Import notes from a file",
+     *     description="Creates notes from a Markdown file or a ZIP of Markdown files.",
      *     tags={"Notes"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +51,7 @@ class NotesImportExportController
      *         @OA\JsonContent(
      *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
      *
-     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Note"))
+     *             @OA\Property(property="data", type="array", description="Always empty", @OA\Items(ref="#/components/schemas/Note"))
      *         )
      *     ),
      *

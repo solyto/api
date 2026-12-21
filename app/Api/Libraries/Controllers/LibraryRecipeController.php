@@ -23,7 +23,9 @@ class LibraryRecipeController
     /**
      * @OA\Get(
      *     path="/libraries/recipes",
-     *     operationId="listLibraryRecipes",
+     *     operationId="libraryRecipeIndex",
+     *     summary="List recipes",
+     *     description="Returns all of the user's saved recipes, sorted by title. There is no search or paging; filter the result yourself.",
      *     tags={"Libraries - Recipes"},
      *     security={{"sanctum": {}}},
      *
@@ -52,7 +54,9 @@ class LibraryRecipeController
     /**
      * @OA\Get(
      *     path="/libraries/recipes/{recipe}",
-     *     operationId="showLibraryRecipe",
+     *     operationId="libraryRecipeShow",
+     *     summary="Get a recipe",
+     *     description="Returns one recipe from the user's library.",
      *     tags={"Libraries - Recipes"},
      *     security={{"sanctum": {}}},
      *
@@ -60,7 +64,7 @@ class LibraryRecipeController
      *         name="recipe",
      *         in="path",
      *         required=true,
-     *         description="Recipe ID",
+     *         description="A recipe id from libraryRecipeIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -91,7 +95,9 @@ class LibraryRecipeController
     /**
      * @OA\Post(
      *     path="/libraries/recipes",
-     *     operationId="storeLibraryRecipe",
+     *     operationId="libraryRecipeStore",
+     *     summary="Add a recipe",
+     *     description="Adds a recipe to the user's library.",
      *     tags={"Libraries - Recipes"},
      *     security={{"sanctum": {}}},
      *
@@ -101,17 +107,17 @@ class LibraryRecipeController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="calories", type="integer", minimum=0, nullable=true),
-     *             @OA\Property(property="time_to_make", type="integer", nullable=true),
-     *             @OA\Property(property="servings", type="integer", minimum=1, nullable=true),
-     *             @OA\Property(property="cover_path", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="description", type="string", nullable=true),
-     *             @OA\Property(property="ingredients", type="array", nullable=true, @OA\Items(@OA\Property(property="name", type="string"), @OA\Property(property="amount", type="number", nullable=true), @OA\Property(property="unit", type="string", nullable=true))),
-     *             @OA\Property(property="steps", type="array", nullable=true, @OA\Items(type="string")),
-     *             @OA\Property(property="type", type="string", enum={"breakfast", "lunch", "dinner", "snack", "dessert", "drink", "other"}, nullable=true)
+     *             @OA\Property(property="title", description="Recipe name.", type="string", maxLength=255),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="calories", description="Calories.", type="integer", minimum=0, nullable=true),
+     *             @OA\Property(property="time_to_make", description="Preparation time in minutes.", type="integer", nullable=true),
+     *             @OA\Property(property="servings", description="Number of servings.", type="integer", minimum=1, nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a photo; it is downloaded and stored by solyto.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="link", description="URL of the original recipe.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="description", description="Short description.", type="string", nullable=true),
+     *             @OA\Property(property="ingredients", description="Ingredients, each with name, amount (a number) and unit.", type="array", nullable=true, @OA\Items(@OA\Property(property="name", type="string"), @OA\Property(property="amount", type="number", nullable=true), @OA\Property(property="unit", type="string", nullable=true))),
+     *             @OA\Property(property="steps", description="Preparation steps as strings, in order.", type="array", nullable=true, @OA\Items(type="string")),
+     *             @OA\Property(property="type", description="breakfast, lunch, dinner, snack, dessert, drink or other.", type="string", enum={"breakfast", "lunch", "dinner", "snack", "dessert", "drink", "other"}, nullable=true)
      *         )
      *     ),
      *
@@ -140,7 +146,9 @@ class LibraryRecipeController
     /**
      * @OA\Put(
      *     path="/libraries/recipes/{recipe}",
-     *     operationId="updateLibraryRecipe",
+     *     operationId="libraryRecipeUpdate",
+     *     summary="Update a recipe",
+     *     description="Changes only the fields sent.",
      *     tags={"Libraries - Recipes"},
      *     security={{"sanctum": {}}},
      *
@@ -148,7 +156,7 @@ class LibraryRecipeController
      *         name="recipe",
      *         in="path",
      *         required=true,
-     *         description="Recipe ID",
+     *         description="A recipe id from libraryRecipeIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -158,17 +166,17 @@ class LibraryRecipeController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="calories", type="integer", minimum=0, nullable=true),
-     *             @OA\Property(property="time_to_make", type="integer", nullable=true),
-     *             @OA\Property(property="servings", type="integer", minimum=1, nullable=true),
-     *             @OA\Property(property="cover_path", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="description", type="string", nullable=true),
-     *             @OA\Property(property="ingredients", type="array", nullable=true, @OA\Items(@OA\Property(property="name", type="string"), @OA\Property(property="amount", type="number", nullable=true), @OA\Property(property="unit", type="string", nullable=true))),
-     *             @OA\Property(property="steps", type="array", nullable=true, @OA\Items(type="string")),
-     *             @OA\Property(property="type", type="string", enum={"breakfast", "lunch", "dinner", "snack", "dessert", "drink", "other"}, nullable=true)
+     *             @OA\Property(property="title", description="Recipe name.", type="string", maxLength=255),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="calories", description="Calories.", type="integer", minimum=0, nullable=true),
+     *             @OA\Property(property="time_to_make", description="Preparation time in minutes.", type="integer", nullable=true),
+     *             @OA\Property(property="servings", description="Number of servings.", type="integer", minimum=1, nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a photo; it is downloaded and stored by solyto.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="link", description="URL of the original recipe.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="description", description="Short description.", type="string", nullable=true),
+     *             @OA\Property(property="ingredients", description="Ingredients, each with name, amount (a number) and unit.", type="array", nullable=true, @OA\Items(@OA\Property(property="name", type="string"), @OA\Property(property="amount", type="number", nullable=true), @OA\Property(property="unit", type="string", nullable=true))),
+     *             @OA\Property(property="steps", description="Preparation steps as strings, in order.", type="array", nullable=true, @OA\Items(type="string")),
+     *             @OA\Property(property="type", description="breakfast, lunch, dinner, snack, dessert, drink or other.", type="string", enum={"breakfast", "lunch", "dinner", "snack", "dessert", "drink", "other"}, nullable=true)
      *         )
      *     ),
      *
@@ -200,7 +208,9 @@ class LibraryRecipeController
     /**
      * @OA\Delete(
      *     path="/libraries/recipes/{recipe}",
-     *     operationId="destroyLibraryRecipe",
+     *     operationId="libraryRecipeDestroy",
+     *     summary="Delete a recipe",
+     *     description="Removes a recipe from the user's library permanently.",
      *     tags={"Libraries - Recipes"},
      *     security={{"sanctum": {}}},
      *
@@ -208,7 +218,7 @@ class LibraryRecipeController
      *         name="recipe",
      *         in="path",
      *         required=true,
-     *         description="Recipe ID",
+     *         description="A recipe id from libraryRecipeIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -240,7 +250,9 @@ class LibraryRecipeController
     /**
      * @OA\Post(
      *     path="/libraries/recipes/import/{service}",
-     *     operationId="importLibraryRecipe",
+     *     operationId="libraryRecipeImport",
+     *     summary="Fetch recipe details from a URL",
+     *     description="Reads a recipe page on an external service and returns its details to pre-fill libraryRecipeStore. It adds nothing to the library.",
      *     tags={"Libraries - Recipes"},
      *     security={{"sanctum": {}}},
      *
@@ -248,7 +260,7 @@ class LibraryRecipeController
      *         name="service",
      *         in="path",
      *         required=true,
-     *         description="Import service (chefkoch)",
+     *         description="The service the URL belongs to: chefkoch.",
      *
      *         @OA\Schema(type="string", enum={"chefkoch"})
      *     ),
@@ -259,7 +271,7 @@ class LibraryRecipeController
      *         @OA\JsonContent(
      *             required={"url"},
      *
-     *             @OA\Property(property="url", type="string", format="uri", example="https://www.chefkoch.de/rezepte/1632851270878963/Example.html")
+     *             @OA\Property(property="url", description="URL of the recipe page.", type="string", format="uri", example="https://www.chefkoch.de/rezepte/1632851270878963/Example.html")
      *         )
      *     ),
      *

@@ -24,8 +24,9 @@ class ExternalCalendarController
     /**
      * @OA\Get(
      *     path="/calendars/external/accounts",
-     *     operationId="externalCalendarAccountList",
-     *     summary="List the accounts on the user's own CalDAV servers with their connected calendars",
+     *     operationId="calendarExternalAccountIndex",
+     *     summary="List external CalDAV accounts",
+     *     description="Returns the accounts on the user's own CalDAV servers (Nextcloud, iCloud, ...) with the calendars connected from each. Passwords are never returned.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -54,8 +55,10 @@ class ExternalCalendarController
     /**
      * @OA\Post(
      *     path="/calendars/external/accounts",
-     *     operationId="externalCalendarAccountStore",
-     *     summary="Add an account on a CalDAV server (username and app password); stored only if calendars are found there",
+     *     operationId="calendarExternalAccountStore",
+     *     x={"mcp": false},
+     *     summary="Add an external CalDAV account",
+     *     description="Stores an account on a CalDAV server (username and app password) if calendars are found there. Then connect calendars with calendarExternalAccountConnect.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
@@ -65,8 +68,8 @@ class ExternalCalendarController
      *         @OA\JsonContent(
      *             required={"server_url","username","password"},
      *
-     *             @OA\Property(property="server_url", type="string", maxLength=2048, example="https://cloud.example.com"),
-     *             @OA\Property(property="username", type="string", maxLength=255),
+     *             @OA\Property(property="server_url", description="The CalDAV server's URL.", type="string", maxLength=2048, example="https://cloud.example.com"),
+     *             @OA\Property(property="username", description="The account's username.", type="string", maxLength=255),
      *             @OA\Property(property="password", type="string", maxLength=1024, description="App password; never returned")
      *         )
      *     ),
@@ -102,12 +105,14 @@ class ExternalCalendarController
     /**
      * @OA\Put(
      *     path="/calendars/external/accounts/{account}",
-     *     operationId="externalCalendarAccountUpdate",
-     *     summary="Replace the account's app password (and username); checked against the server first",
+     *     operationId="calendarExternalAccountUpdate",
+     *     x={"mcp": false},
+     *     summary="Change an external account's credentials",
+     *     description="Replaces the account's app password (and username) after checking them against the server.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="account", in="path", required=true, description="Account ID", @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="account", in="path", required=true, description="An account id from calendarExternalAccountIndex.", @OA\Schema(type="integer")),
      *
      *     @OA\RequestBody(
      *         required=true,
@@ -115,8 +120,8 @@ class ExternalCalendarController
      *         @OA\JsonContent(
      *             required={"password"},
      *
-     *             @OA\Property(property="username", type="string", maxLength=255),
-     *             @OA\Property(property="password", type="string", maxLength=1024)
+     *             @OA\Property(property="username", description="The new username; omitted keeps the current one.", type="string", maxLength=255),
+     *             @OA\Property(property="password", description="The new app password; never returned.", type="string", maxLength=1024)
      *         )
      *     ),
      *
@@ -155,12 +160,13 @@ class ExternalCalendarController
     /**
      * @OA\Delete(
      *     path="/calendars/external/accounts/{account}",
-     *     operationId="externalCalendarAccountDestroy",
-     *     summary="Remove the account and its connected calendars from solyto; the server is not changed",
+     *     operationId="calendarExternalAccountDestroy",
+     *     summary="Remove an external CalDAV account",
+     *     description="Removes the account and its connected calendars from solyto; the calendars and events on the server are not touched.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="account", in="path", required=true, description="Account ID", @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="account", in="path", required=true, description="An account id from calendarExternalAccountIndex.", @OA\Schema(type="integer")),
      *
      *     @OA\Response(
      *         response=200,
@@ -190,12 +196,13 @@ class ExternalCalendarController
     /**
      * @OA\Get(
      *     path="/calendars/external/accounts/{account}/available",
-     *     operationId="externalCalendarAvailableList",
-     *     summary="List the calendars on the account's server",
+     *     operationId="calendarExternalAccountAvailableIndex",
+     *     summary="List calendars on an external account's server",
+     *     description="Asks the account's CalDAV server which calendars it has, and whether each is already connected.",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="account", in="path", required=true, description="Account ID", @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="account", in="path", required=true, description="An account id from calendarExternalAccountIndex.", @OA\Schema(type="integer")),
      *
      *     @OA\Response(
      *         response=200,
@@ -228,12 +235,13 @@ class ExternalCalendarController
     /**
      * @OA\Post(
      *     path="/calendars/external/accounts/{account}/calendars",
-     *     operationId="externalCalendarConnect",
-     *     summary="Connect calendars from the account's server; they then work like native calendars",
+     *     operationId="calendarExternalAccountConnect",
+     *     x={"mcp": false},
+     *     summary="Connect calendars from an external account",
      *     tags={"Calendars"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="account", in="path", required=true, description="Account ID", @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="account", in="path", required=true, description="An account id from calendarExternalAccountIndex.", @OA\Schema(type="integer")),
      *
      *     @OA\RequestBody(
      *         required=true,

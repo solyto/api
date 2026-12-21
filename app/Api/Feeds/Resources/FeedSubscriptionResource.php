@@ -10,12 +10,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="FeedSubscription",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid", description="The subscription id, used as feedSubscription"),
  *     @OA\Property(property="title", type="string"),
  *     @OA\Property(property="url", type="string", format="uri"),
- *     @OA\Property(property="feed_id", type="integer"),
- *     @OA\Property(property="whitelist", type="string", nullable=true),
- *     @OA\Property(property="blacklist", type="string", nullable=true),
+ *     @OA\Property(property="feed_id", type="string", format="uuid", description="The feed, used as feed_id in feedItemIndex"),
+ *     @OA\Property(property="whitelist", type="string", nullable=true, description="Comma-separated keywords; only matching items are shown"),
+ *     @OA\Property(property="blacklist", type="string", nullable=true, description="Comma-separated keywords; matching items are hidden"),
  *     @OA\Property(property="created_at", type="string", format="date-time"),
  *     @OA\Property(property="updated_at", type="string", format="date-time")
  * )

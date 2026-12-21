@@ -22,6 +22,8 @@ class TagController
      * @OA\Get(
      *     path="/tags",
      *     operationId="tagIndex",
+     *     summary="List tags",
+     *     description="Returns the user's tags. Tags are shared by todos, notes, budget items and library books, movies, games, links and quotes: those take tag ids from here.",
      *     tags={"Tags"},
      *     security={{"sanctum":{}}},
      *
@@ -49,11 +51,13 @@ class TagController
      * @OA\Get(
      *     path="/tags/{tag}",
      *     operationId="tagShow",
+     *     summary="Get a tag",
+     *     description="Returns one tag; it does not list what is tagged with it.",
      *     tags={"Tags"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="tag",
+     *         name="tag", description="A tag id from tagIndex.",
      *         in="path",
      *         required=true,
      *
@@ -85,6 +89,8 @@ class TagController
      * @OA\Post(
      *     path="/tags",
      *     operationId="tagStore",
+     *     summary="Create a tag",
+     *     description="Creates a tag usable in every module. Names are not unique; check tagIndex first to avoid a duplicate.",
      *     tags={"Tags"},
      *     security={{"sanctum":{}}},
      *
@@ -94,8 +100,8 @@ class TagController
      *         @OA\JsonContent(
      *             required={"name"},
      *
-     *             @OA\Property(property="name", type="string", maxLength=50),
-     *             @OA\Property(property="color", type="string", minLength=7, maxLength=7, nullable=true)
+     *             @OA\Property(property="name", description="Tag name.", type="string", maxLength=50),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF.", type="string", minLength=7, maxLength=7, nullable=true)
      *         )
      *     ),
      *
@@ -124,11 +130,13 @@ class TagController
      * @OA\Put(
      *     path="/tags/{tag}",
      *     operationId="tagUpdate",
+     *     summary="Rename or recolour a tag",
+     *     description="Changes only the fields sent; the change shows everywhere the tag is used.",
      *     tags={"Tags"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="tag",
+     *         name="tag", description="A tag id from tagIndex.",
      *         in="path",
      *         required=true,
      *
@@ -140,8 +148,8 @@ class TagController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string"),
-     *             @OA\Property(property="color", type="string", minLength=7, maxLength=7, nullable=true)
+     *             @OA\Property(property="name", description="Tag name.", type="string"),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF; null removes it.", type="string", minLength=7, maxLength=7, nullable=true)
      *         )
      *     ),
      *
@@ -173,11 +181,13 @@ class TagController
      * @OA\Delete(
      *     path="/tags/{tag}",
      *     operationId="tagDestroy",
+     *     summary="Delete a tag",
+     *     description="Deletes a tag and removes it from everything tagged with it; the tagged entries are kept.",
      *     tags={"Tags"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="tag",
+     *         name="tag", description="A tag id from tagIndex.",
      *         in="path",
      *         required=true,
      *

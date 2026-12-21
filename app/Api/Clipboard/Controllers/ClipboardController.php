@@ -30,6 +30,8 @@ class ClipboardController
      * @OA\Get(
      *     path="/clipboard",
      *     operationId="clipboardList",
+     *     summary="List clipboard entries",
+     *     description="Returns the user's clipboard entries (text, images and, with include_files, files), newest first. Image and file contents are fetched separately.",
      *     tags={"Clipboard"},
      *     security={{"sanctum":{}}},
      *
@@ -37,7 +39,7 @@ class ClipboardController
      *         name="include_files",
      *         in="query",
      *         required=false,
-     *         description="Include entries of type file; older clients do not know the type.",
+     *         description="true to include entries of type file; older clients do not know that type.",
      *
      *         @OA\Schema(type="boolean")
      *     ),
@@ -66,6 +68,8 @@ class ClipboardController
      * @OA\Post(
      *     path="/clipboard",
      *     operationId="clipboardStore",
+     *     summary="Add text to the clipboard",
+     *     description="Saves a text snippet to the user's clipboard, where all their devices can see it.",
      *     tags={"Clipboard"},
      *     security={{"sanctum":{}}},
      *
@@ -74,7 +78,7 @@ class ClipboardController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="content", type="string", nullable=true)
+     *             @OA\Property(property="content", description="The text.", type="string", nullable=true)
      *         )
      *     ),
      *
@@ -161,11 +165,13 @@ class ClipboardController
      * @OA\Get(
      *     path="/clipboard/{clipboard}/image",
      *     operationId="clipboardGetImage",
+     *     summary="Download a clipboard image",
+     *     description="Returns the image of an image entry as a file.",
      *     tags={"Clipboard"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="clipboard",
+     *         name="clipboard", description="A clipboard entry id from clipboardList.",
      *         in="path",
      *         required=true,
      *
@@ -174,7 +180,8 @@ class ClipboardController
      *
      *     @OA\Response(
      *         response=200,
-     *         description="Image file returned"
+     *         description="Image file returned",
+     *         @OA\MediaType(mediaType="image/*")
      *     ),
      *     @OA\Response(
      *         response=403,
@@ -258,18 +265,20 @@ class ClipboardController
      * @OA\Get(
      *     path="/clipboard/{clipboard}/file",
      *     operationId="clipboardGetFile",
+     *     summary="Download a clipboard file",
+     *     description="Returns the file of a file entry as a download.",
      *     tags={"Clipboard"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="clipboard",
+     *         name="clipboard", description="A clipboard entry id from clipboardList.",
      *         in="path",
      *         required=true,
      *
      *         @OA\Schema(type="integer")
      *     ),
      *
-     *     @OA\Response(response=200, description="File returned as attachment"),
+     *     @OA\Response(response=200, description="File returned as attachment", @OA\MediaType(mediaType="application/octet-stream")),
      *     @OA\Response(response=403, description="Unauthorized"),
      *     @OA\Response(response=404, description="No file found")
      * )
@@ -291,11 +300,13 @@ class ClipboardController
      * @OA\Delete(
      *     path="/clipboard/{clipboard}",
      *     operationId="clipboardDestroy",
+     *     summary="Delete a clipboard entry",
+     *     description="Deletes a clipboard entry and its image or file permanently.",
      *     tags={"Clipboard"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="clipboard",
+     *         name="clipboard", description="A clipboard entry id from clipboardList.",
      *         in="path",
      *         required=true,
      *

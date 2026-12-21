@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="TimeTrackingEntry",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="description", type="string", nullable=true),
  *     @OA\Property(property="started_at", type="string", format="date-time", description="Day anchor for the entry: when has_exact_times is false, its date is where the entry is placed and only the day is significant."),
  *     @OA\Property(property="stopped_at", type="string", format="date-time", nullable=true, description="Informational when has_exact_times is false; duration_minutes is the authoritative value."),

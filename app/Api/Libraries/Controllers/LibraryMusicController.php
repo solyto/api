@@ -27,7 +27,9 @@ class LibraryMusicController
     /**
      * @OA\Get(
      *     path="/libraries/music",
-     *     operationId="listLibraryMusic",
+     *     operationId="libraryMusicIndex",
+     *     summary="List music releases",
+     *     description="Returns all albums and other releases in the user's music library with genres, sorted by artist. There is no search or paging; filter the result yourself.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -56,7 +58,9 @@ class LibraryMusicController
     /**
      * @OA\Get(
      *     path="/libraries/music/{music}",
-     *     operationId="showLibraryMusic",
+     *     operationId="libraryMusicShow",
+     *     summary="Get a music release",
+     *     description="Returns one music release from the user's library.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -64,7 +68,7 @@ class LibraryMusicController
      *         name="music",
      *         in="path",
      *         required=true,
-     *         description="Music ID",
+     *         description="A music release id from libraryMusicIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -97,7 +101,9 @@ class LibraryMusicController
     /**
      * @OA\Get(
      *     path="/libraries/music/recommend/{type}",
-     *     operationId="recommendLibraryMusic",
+     *     operationId="libraryMusicRecommend",
+     *     summary="Recommend a music release",
+     *     description="Picks one music release: random, favorite (rated 4 or 5) or unrated from the user's own library, or new, an AI suggestion of something not in the library based on the user's favorites. 404 when nothing fits.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -105,9 +111,9 @@ class LibraryMusicController
      *         name="type",
      *         in="path",
      *         required=true,
-     *         description="Recommendation type",
+     *         description="random, favorite, unrated or new.",
      *
-     *         @OA\Schema(type="string", enum={"random", "favorite", "new"})
+     *         @OA\Schema(type="string", enum={"random", "favorite", "unrated", "new"})
      *     ),
      *
      *     @OA\Response(
@@ -142,7 +148,9 @@ class LibraryMusicController
     /**
      * @OA\Get(
      *     path="/libraries/music/releases",
-     *     operationId="listLibraryMusicReleases",
+     *     operationId="libraryMusicReleaseIndex",
+     *     summary="List new releases for the user's favourite artists",
+     *     description="Returns recent releases by the artists of the music releases the user rated 4 or 5, looked up in an external database.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -173,7 +181,9 @@ class LibraryMusicController
     /**
      * @OA\Post(
      *     path="/libraries/music",
-     *     operationId="storeLibraryMusic",
+     *     operationId="libraryMusicStore",
+     *     summary="Add a music release",
+     *     description="Adds a music release to the user's library.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -183,19 +193,19 @@ class LibraryMusicController
      *         @OA\JsonContent(
      *             required={"title", "artist"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="artist", type="string", maxLength=255),
-     *             @OA\Property(property="type", type="string", maxLength=50, nullable=true),
-     *             @OA\Property(property="format", type="string", maxLength=50, nullable=true),
-     *             @OA\Property(property="condition", type="string", maxLength=50, nullable=true),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="publication_year", type="integer", nullable=true),
-     *             @OA\Property(property="acquired_where", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="additional_info", type="string", nullable=true),
-     *             @OA\Property(property="cover_path", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="wishlist", type="boolean", nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="genres", type="array", items={}, nullable=true)
+     *             @OA\Property(property="title", description="Album title.", type="string", maxLength=255),
+     *             @OA\Property(property="artist", description="Artist name.", type="string", maxLength=255),
+     *             @OA\Property(property="type", description="Kind of release, free text, e.g. Album or Single.", type="string", maxLength=50, nullable=true),
+     *             @OA\Property(property="format", description="Medium, free text, e.g. Vinyl, CD or Digital.", type="string", maxLength=50, nullable=true),
+     *             @OA\Property(property="condition", description="Condition of a physical copy.", type="string", maxLength=50, nullable=true),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="publication_year", description="Year of release, e.g. 2019.", type="integer", nullable=true),
+     *             @OA\Property(property="acquired_where", description="Where the user got it.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="additional_info", description="Free-text notes.", type="string", nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a cover image; it is downloaded and stored by solyto.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="wishlist", description="true for an entry the user wants but does not own yet.", type="boolean", nullable=true),
+     *             @OA\Property(property="link", description="URL of a page about it.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="genres", description="Genre ids from libraryMusicGenreIndex.", type="array", items={}, nullable=true)
      *         )
      *     ),
      *
@@ -224,7 +234,9 @@ class LibraryMusicController
     /**
      * @OA\Put(
      *     path="/libraries/music/{music}",
-     *     operationId="updateLibraryMusic",
+     *     operationId="libraryMusicUpdate",
+     *     summary="Update a music release",
+     *     description="Changes only the fields sent.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -232,7 +244,7 @@ class LibraryMusicController
      *         name="music",
      *         in="path",
      *         required=true,
-     *         description="Music ID",
+     *         description="A music release id from libraryMusicIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -241,21 +253,20 @@ class LibraryMusicController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             required={"title", "artist"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="artist", type="string", maxLength=255),
-     *             @OA\Property(property="type", type="string", maxLength=50, nullable=true),
-     *             @OA\Property(property="format", type="string", maxLength=50, nullable=true),
-     *             @OA\Property(property="condition", type="string", maxLength=50, nullable=true),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="publication_year", type="integer", nullable=true),
-     *             @OA\Property(property="acquired_where", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="additional_info", type="string", nullable=true),
-     *             @OA\Property(property="cover_path", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="wishlist", type="boolean", nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="genres", type="array", items={}, nullable=true)
+     *             @OA\Property(property="title", description="Album title.", type="string", maxLength=255),
+     *             @OA\Property(property="artist", description="Artist name.", type="string", maxLength=255),
+     *             @OA\Property(property="type", description="Kind of release, free text, e.g. Album or Single.", type="string", maxLength=50, nullable=true),
+     *             @OA\Property(property="format", description="Medium, free text, e.g. Vinyl, CD or Digital.", type="string", maxLength=50, nullable=true),
+     *             @OA\Property(property="condition", description="Condition of a physical copy.", type="string", maxLength=50, nullable=true),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="publication_year", description="Year of release, e.g. 2019.", type="integer", nullable=true),
+     *             @OA\Property(property="acquired_where", description="Where the user got it.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="additional_info", description="Free-text notes.", type="string", nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a cover image; it is downloaded and stored by solyto.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="wishlist", description="true for an entry the user wants but does not own yet.", type="boolean", nullable=true),
+     *             @OA\Property(property="link", description="URL of a page about it.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="genres", description="Genre ids from libraryMusicGenreIndex; replaces the entry's genres, [] or null removes them.", type="array", items={}, nullable=true)
      *         )
      *     ),
      *
@@ -287,7 +298,9 @@ class LibraryMusicController
     /**
      * @OA\Delete(
      *     path="/libraries/music/{music}",
-     *     operationId="destroyLibraryMusic",
+     *     operationId="libraryMusicDestroy",
+     *     summary="Delete a music release",
+     *     description="Removes a music release from the user's library permanently.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -295,7 +308,7 @@ class LibraryMusicController
      *         name="music",
      *         in="path",
      *         required=true,
-     *         description="Music ID",
+     *         description="A music release id from libraryMusicIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -327,7 +340,9 @@ class LibraryMusicController
     /**
      * @OA\Get(
      *     path="/libraries/music/search/{service}/{query}",
-     *     operationId="searchLibraryMusic",
+     *     operationId="libraryMusicSearch",
+     *     summary="Search an external database for music releases",
+     *     description="Searches Deezer, Discogs or Spotify and returns matches with the data to pre-fill libraryMusicStore. It adds nothing to the library.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -335,7 +350,7 @@ class LibraryMusicController
      *          name="service",
      *          in="path",
      *          required=true,
-     *          description="Search service (deezer, discogs, spotify)",
+     *          description="Which external service to use: deezer, discogs or spotify (see libraryMusicIntegrationIndex for the configured ones).",
      *
      *          @OA\Schema(type="string", enum={"deezer", "discogs", "spotify"})
      *      ),
@@ -344,7 +359,7 @@ class LibraryMusicController
      *         name="query",
      *         in="path",
      *         required=true,
-     *         description="Search query (artist, album or both)",
+     *         description="Search text, e.g. a title.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -378,7 +393,9 @@ class LibraryMusicController
     /**
      * @OA\Post(
      *     path="/libraries/music/import/{service}",
-     *     operationId="importLibraryMusic",
+     *     operationId="libraryMusicImport",
+     *     summary="Fetch music release details from a URL",
+     *     description="Reads a music release page on an external service and returns its details to pre-fill libraryMusicStore. It adds nothing to the library.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *
@@ -386,7 +403,7 @@ class LibraryMusicController
      *         name="service",
      *         in="path",
      *         required=true,
-     *         description="Import service (deezer, discogs, spotify)",
+     *         description="The service the URL belongs to: deezer, discogs or spotify (see libraryMusicIntegrationIndex for the configured ones).",
      *
      *         @OA\Schema(type="string", enum={"deezer", "discogs", "spotify"})
      *     ),
@@ -397,7 +414,7 @@ class LibraryMusicController
      *         @OA\JsonContent(
      *             required={"url"},
      *
-     *             @OA\Property(property="url", type="string", format="uri", example="https://www.deezer.com/en/album/example")
+     *             @OA\Property(property="url", description="URL of the music release page on that service.", type="string", format="uri", example="https://www.deezer.com/en/album/example")
      *         )
      *     ),
      *
@@ -433,7 +450,9 @@ class LibraryMusicController
     /**
      * @OA\Get(
      *     path="/libraries/music/integrations",
-     *     operationId="musicIntegrations",
+     *     operationId="libraryMusicIntegrationIndex",
+     *     summary="List the configured music services",
+     *     description="Returns which external music services (deezer, discogs, spotify) this server has configured, i.e. which can be used as service in libraryMusicSearch and libraryMusicImport.",
      *     tags={"Libraries - Music"},
      *     security={{"sanctum": {}}},
      *

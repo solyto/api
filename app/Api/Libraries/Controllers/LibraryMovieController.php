@@ -25,7 +25,9 @@ class LibraryMovieController
     /**
      * @OA\Get(
      *     path="/libraries/movies",
-     *     operationId="listLibraryMovies",
+     *     operationId="libraryMovieIndex",
+     *     summary="List movies and series",
+     *     description="Returns all movies and series in the user's library with genres and tags, sorted by title. There is no search or paging; filter the result yourself.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -54,7 +56,9 @@ class LibraryMovieController
     /**
      * @OA\Get(
      *     path="/libraries/movies/{movie}",
-     *     operationId="showLibraryMovie",
+     *     operationId="libraryMovieShow",
+     *     summary="Get a movie or series",
+     *     description="Returns one movie or series from the user's library.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -62,7 +66,7 @@ class LibraryMovieController
      *         name="movie",
      *         in="path",
      *         required=true,
-     *         description="Movie ID",
+     *         description="A movie or series id from libraryMovieIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -95,7 +99,9 @@ class LibraryMovieController
     /**
      * @OA\Post(
      *     path="/libraries/movies",
-     *     operationId="storeLibraryMovie",
+     *     operationId="libraryMovieStore",
+     *     summary="Add a movie or series",
+     *     description="Adds a movie or series to the user's library.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -105,17 +111,17 @@ class LibraryMovieController
      *         @OA\JsonContent(
      *             required={"title", "category"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="cover_path", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="started_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="finished_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="publication_year", type="integer", nullable=true),
-     *             @OA\Property(property="category", type="string", enum={"movie", "series"}),
-     *             @OA\Property(property="wishlist", type="boolean", nullable=true),
-     *             @OA\Property(property="genres", type="array", items={}, nullable=true),
-     *             @OA\Property(property="tags", type="array", items={}, nullable=true)
+     *             @OA\Property(property="title", description="Title.", type="string", maxLength=255),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a cover image; it is downloaded and stored by solyto.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="link", description="URL of a page about it.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="started_at", description="Date started watching, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="finished_at", description="Date finished watching, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="publication_year", description="Year of release, e.g. 2019.", type="integer", nullable=true),
+     *             @OA\Property(property="category", description="movie or series; needed when adding.", type="string", enum={"movie", "series"}),
+     *             @OA\Property(property="wishlist", description="true for an entry the user wants but does not own yet.", type="boolean", nullable=true),
+     *             @OA\Property(property="genres", description="Genre ids from libraryMovieGenreIndex.", type="array", items={}, nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex.", type="array", items={}, nullable=true)
      *         )
      *     ),
      *
@@ -144,7 +150,9 @@ class LibraryMovieController
     /**
      * @OA\Put(
      *     path="/libraries/movies/{movie}",
-     *     operationId="updateLibraryMovie",
+     *     operationId="libraryMovieUpdate",
+     *     summary="Update a movie or series",
+     *     description="Changes only the fields sent.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -152,7 +160,7 @@ class LibraryMovieController
      *         name="movie",
      *         in="path",
      *         required=true,
-     *         description="Movie ID",
+     *         description="A movie or series id from libraryMovieIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -161,19 +169,18 @@ class LibraryMovieController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             required={"title", "category"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="rating", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="cover_path", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="link", type="string", format="uri", maxLength=255, nullable=true),
-     *             @OA\Property(property="started_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="finished_at", type="string", format="date", nullable=true),
-     *             @OA\Property(property="publication_year", type="integer", nullable=true),
-     *             @OA\Property(property="category", type="string", enum={"movie", "series"}),
-     *             @OA\Property(property="wishlist", type="boolean", nullable=true),
-     *             @OA\Property(property="genres", type="array", items={}, nullable=true),
-     *             @OA\Property(property="tags", type="array", items={}, nullable=true)
+     *             @OA\Property(property="title", description="Title.", type="string", maxLength=255),
+     *             @OA\Property(property="rating", description="Rating from 1 to 5.", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="cover_path", description="URL of a cover image; it is downloaded and stored by solyto.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="link", description="URL of a page about it.", type="string", format="uri", maxLength=255, nullable=true),
+     *             @OA\Property(property="started_at", description="Date started watching, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="finished_at", description="Date finished watching, YYYY-MM-DD.", type="string", format="date", nullable=true),
+     *             @OA\Property(property="publication_year", description="Year of release, e.g. 2019.", type="integer", nullable=true),
+     *             @OA\Property(property="category", description="movie or series.", type="string", enum={"movie", "series"}),
+     *             @OA\Property(property="wishlist", description="true for an entry the user wants but does not own yet.", type="boolean", nullable=true),
+     *             @OA\Property(property="genres", description="Genre ids from libraryMovieGenreIndex; replaces the entry's genres, [] or null removes them.", type="array", items={}, nullable=true),
+     *             @OA\Property(property="tags", description="Tag ids from tagIndex; replaces the entry's tags, [] or null removes them.", type="array", items={}, nullable=true)
      *         )
      *     ),
      *
@@ -205,7 +212,9 @@ class LibraryMovieController
     /**
      * @OA\Delete(
      *     path="/libraries/movies/{movie}",
-     *     operationId="destroyLibraryMovie",
+     *     operationId="libraryMovieDestroy",
+     *     summary="Delete a movie or series",
+     *     description="Removes a movie or series from the user's library permanently.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -213,7 +222,7 @@ class LibraryMovieController
      *         name="movie",
      *         in="path",
      *         required=true,
-     *         description="Movie ID",
+     *         description="A movie or series id from libraryMovieIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -245,7 +254,9 @@ class LibraryMovieController
     /**
      * @OA\Get(
      *     path="/libraries/movies/releases",
-     *     operationId="listLibraryMovieReleases",
+     *     operationId="libraryMovieReleaseIndex",
+     *     summary="List new releases in the user's favourite genres",
+     *     description="Returns recent movie releases from TMDB in the genres of the movies and series the user rated 4 or 5.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -276,7 +287,9 @@ class LibraryMovieController
     /**
      * @OA\Get(
      *     path="/libraries/movies/{movie}/trailers",
-     *     operationId="listLibraryMovieTrailers",
+     *     operationId="libraryMovieTrailerIndex",
+     *     summary="List trailers of a movie or series",
+     *     description="Returns the YouTube trailers an external movie database lists for this library entry.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -284,7 +297,7 @@ class LibraryMovieController
      *         name="movie",
      *         in="path",
      *         required=true,
-     *         description="Movie ID",
+     *         description="A movie id from libraryMovieIndex.",
      *
      *         @OA\Schema(type="string")
      *     ),
@@ -322,7 +335,9 @@ class LibraryMovieController
     /**
      * @OA\Post(
      *     path="/libraries/movies/import/{service}",
-     *     operationId="importLibraryMovie",
+     *     operationId="libraryMovieImport",
+     *     summary="Fetch movie or series details from a URL",
+     *     description="Reads a movie or series page on an external service and returns its details to pre-fill libraryMovieStore. It adds nothing to the library.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -330,9 +345,9 @@ class LibraryMovieController
      *         name="service",
      *         in="path",
      *         required=true,
-     *         description="Import service (imdb)",
+     *         description="The service the URL belongs to: tmdb or imdb.",
      *
-     *         @OA\Schema(type="string", enum={"imdb"})
+     *         @OA\Schema(type="string", enum={"imdb", "tmdb"})
      *     ),
      *
      *     @OA\RequestBody(
@@ -341,7 +356,7 @@ class LibraryMovieController
      *         @OA\JsonContent(
      *             required={"url"},
      *
-     *             @OA\Property(property="url", type="string", format="uri", example="https://www.imdb.com/title/tt1234567")
+     *             @OA\Property(property="url", description="URL of the movie or series page on that service.", type="string", format="uri", example="https://www.imdb.com/title/tt1234567")
      *         )
      *     ),
      *
@@ -377,7 +392,9 @@ class LibraryMovieController
     /**
      * @OA\Get(
      *     path="/libraries/movies/search/{service}/{title}",
-     *     operationId="searchLibraryMovies",
+     *     operationId="libraryMovieSearch",
+     *     summary="Search an external database for movies and series",
+     *     description="Searches TMDB and returns matches with the data to pre-fill libraryMovieStore. It adds nothing to the library.",
      *     tags={"Libraries - Movies"},
      *     security={{"sanctum": {}}},
      *
@@ -385,7 +402,7 @@ class LibraryMovieController
      *          name="service",
      *          in="path",
      *          required=true,
-     *          description="Search service (tmdb)",
+     *          description="Which external service to use: tmdb.",
      *
      *          @OA\Schema(type="string", enum={"tmdb"})
      *      ),
@@ -394,7 +411,7 @@ class LibraryMovieController
      *         name="title",
      *         in="path",
      *         required=true,
-     *         description="Query to search for",
+     *         description="Search text, e.g. a title.",
      *
      *         @OA\Schema(type="string")
      *     ),

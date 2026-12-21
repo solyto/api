@@ -25,7 +25,9 @@ class FeedController
     /**
      * @OA\Get(
      *     path="/feeds/subscriptions",
-     *     operationId="listFeedSubscriptions",
+     *     operationId="feedSubscriptionIndex",
+     *     summary="List feed subscriptions",
+     *     description="Returns the feeds the user subscribes to, with their keyword filters. Read their items with feedItemIndex.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -56,13 +58,15 @@ class FeedController
     /**
      * @OA\Get(
      *     path="/feeds/items",
-     *     operationId="listFeedItems",
+     *     operationId="feedItemIndex",
+     *     summary="List feed items",
+     *     description="Returns items of all subscribed feeds, newest first, after each subscription's whitelist/blacklist filter. Page with offset and limit; meta.has_more says whether another page exists, meta.feed_counts maps each feed_id to its number of items.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="offset", in="query", required=false, @OA\Schema(type="integer", default=0)),
-     *     @OA\Parameter(name="limit", in="query", required=false, description="Page size or `all`", @OA\Schema(type="string", default="50")),
-     *     @OA\Parameter(name="feed_id", in="query", required=false, description="Only items of this feed; meta.feed_counts still covers all feeds", @OA\Schema(type="string", format="uuid")),
+     *     @OA\Parameter(name="offset", description="Number of items to skip, for paging.", in="query", required=false, @OA\Schema(type="integer", default=0)),
+     *     @OA\Parameter(name="limit", in="query", required=false, description="Page size, or all for every item.", @OA\Schema(type="string", default="50")),
+     *     @OA\Parameter(name="feed_id", in="query", required=false, description="Only items of this feed: a feed_id from feedSubscriptionIndex; meta.feed_counts still covers all feeds.", @OA\Schema(type="string", format="uuid")),
      *
      *     @OA\Response(
      *         response=200,
@@ -71,7 +75,13 @@ class FeedController
      *         @OA\JsonContent(
      *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
      *
-     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/FeedItem"))
+     *             @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/FeedItem")),
+     *             @OA\Property(
+     *                 property="meta",
+     *                 type="object",
+     *                 @OA\Property(property="has_more", type="boolean", description="Whether a further page may exist (the page was full)"),
+     *                 @OA\Property(property="feed_counts", type="object", description="Number of items per feed_id", @OA\AdditionalProperties(type="integer"))
+     *             )
      *         )
      *     ),
      *
@@ -96,7 +106,9 @@ class FeedController
     /**
      * @OA\Get(
      *     path="/feeds/subscriptions/{feedSubscription}",
-     *     operationId="showFeedSubscription",
+     *     operationId="feedSubscriptionShow",
+     *     summary="Get a feed subscription",
+     *     description="Returns one subscription with its feed URL and keyword filters; it does not return items.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -104,7 +116,7 @@ class FeedController
      *         name="feedSubscription",
      *         in="path",
      *         required=true,
-     *         description="Feed Subscription ID",
+     *         description="A subscription id (id) from feedSubscriptionIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -138,7 +150,9 @@ class FeedController
     /**
      * @OA\Get(
      *     path="/feeds/available",
-     *     operationId="listAvailableFeeds",
+     *     operationId="feedAvailableIndex",
+     *     summary="Browse feeds known to solyto",
+     *     description="Returns 50 feeds that any solyto user subscribes to, sorted by title, with their subscriber count. Use feedSearch to find a feed by name.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -146,7 +160,7 @@ class FeedController
      *         name="offset",
      *         in="query",
      *         required=false,
-     *         description="Pagination offset",
+     *         description="Number of feeds to skip, for paging in steps of 50.",
      *
      *         @OA\Schema(type="integer", default=0)
      *     ),
@@ -178,7 +192,9 @@ class FeedController
     /**
      * @OA\Get(
      *     path="/feeds/search",
-     *     operationId="searchFeeds",
+     *     operationId="feedSearch",
+     *     summary="Search feeds known to solyto",
+     *     description="Returns up to 20 feeds whose title or URL contains the search term, among feeds any solyto user subscribes to. It does not search the web; to add any other feed, pass its URL to feedSubscriptionStore.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -186,7 +202,7 @@ class FeedController
      *         name="search",
      *         in="query",
      *         required=true,
-     *         description="Search term",
+     *         description="Text to find in feed titles and URLs.",
      *
      *         @OA\Schema(type="string", minLength=2, maxLength=100, example="tech")
      *     ),
@@ -221,7 +237,9 @@ class FeedController
     /**
      * @OA\Get(
      *     path="/feeds/friends",
-     *     operationId="listFriendFeeds",
+     *     operationId="feedFriendIndex",
+     *     summary="List feeds friends follow",
+     *     description="Returns the feeds the user's friends subscribe to and the user does not, with the names of those friends.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -232,7 +250,17 @@ class FeedController
      *         @OA\JsonContent(
      *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
      *
-     *             @OA\Property(property="data", type="array", @OA\Items(type="object"))
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="id", type="string", format="uuid", description="The feed id"),
+     *                     @OA\Property(property="title", type="string"),
+     *                     @OA\Property(property="url", type="string", format="uri", description="The feed URL, for feedSubscriptionStore"),
+     *                     @OA\Property(property="subscriber_count", type="integer"),
+     *                     @OA\Property(property="friend_names", type="array", @OA\Items(type="string"))
+     *                 )
+     *             )
      *         )
      *     ),
      *
@@ -249,7 +277,9 @@ class FeedController
     /**
      * @OA\Post(
      *     path="/feeds/test",
-     *     operationId="testFeed",
+     *     operationId="feedTest",
+     *     summary="Preview a feed without subscribing",
+     *     description="Fetches a feed (or the feed a website links to) and returns its first 5 items, so a URL can be checked before feedSubscriptionStore. Nothing is saved.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -259,7 +289,7 @@ class FeedController
      *         @OA\JsonContent(
      *             required={"url"},
      *
-     *             @OA\Property(property="url", type="string", format="uri", example="https://example.com/feed.xml", description="Feed URL, or a website URL whose linked feed is used")
+     *             @OA\Property(property="url", type="string", format="uri", example="https://example.com/feed.xml", description="Feed URL, or a website URL whose linked feed is used.")
      *         )
      *     ),
      *
@@ -270,7 +300,16 @@ class FeedController
      *         @OA\JsonContent(
      *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
      *
-     *             @OA\Property(property="data", type="array", @OA\Items(type="object"))
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="id", type="string"),
+     *                     @OA\Property(property="title", type="string"),
+     *                     @OA\Property(property="link", type="string", format="uri"),
+     *                     @OA\Property(property="published_at", type="string", format="date-time")
+     *                 )
+     *             )
      *         )
      *     ),
      *
@@ -304,7 +343,9 @@ class FeedController
     /**
      * @OA\Post(
      *     path="/feeds/subscriptions",
-     *     operationId="storeFeedSubscription",
+     *     operationId="feedSubscriptionStore",
+     *     summary="Subscribe to a feed",
+     *     description="Subscribes the user to an RSS/Atom feed by URL (a website URL works if it links a feed). 409 if already subscribed; there is a per-user subscription limit.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -314,10 +355,10 @@ class FeedController
      *         @OA\JsonContent(
      *             required={"title","url"},
      *
-     *             @OA\Property(property="title", type="string"),
-     *             @OA\Property(property="url", type="string", format="uri", description="Feed URL, or a website URL whose linked feed is subscribed and stored"),
-     *             @OA\Property(property="whitelist", type="string", nullable=true),
-     *             @OA\Property(property="blacklist", type="string", nullable=true)
+     *             @OA\Property(property="title", description="Name to show for the feed.", type="string"),
+     *             @OA\Property(property="url", type="string", format="uri", description="Feed URL, or a website URL whose linked feed is subscribed and stored."),
+     *             @OA\Property(property="whitelist", description="Comma-separated keywords, case-insensitive, matched against item titles and descriptions; when set, only items containing one of them are shown.", type="string", nullable=true),
+     *             @OA\Property(property="blacklist", description="Comma-separated keywords, case-insensitive, matched against item titles and descriptions; items containing one of them are hidden.", type="string", nullable=true)
      *         )
      *     ),
      *
@@ -371,7 +412,9 @@ class FeedController
     /**
      * @OA\Put(
      *     path="/feeds/subscriptions/{feedSubscription}",
-     *     operationId="updateFeedSubscription",
+     *     operationId="feedSubscriptionUpdate",
+     *     summary="Rename a subscription or change its filters",
+     *     description="Changes the title or keyword filters of a subscription; only the fields sent change. The feed URL cannot be changed (subscribe again instead).",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -379,7 +422,7 @@ class FeedController
      *         name="feedSubscription",
      *         in="path",
      *         required=true,
-     *         description="Feed Subscription ID",
+     *         description="A subscription id (id) from feedSubscriptionIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),
@@ -388,9 +431,9 @@ class FeedController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             @OA\Property(property="title", type="string"),
-     *             @OA\Property(property="whitelist", type="string", nullable=true),
-     *             @OA\Property(property="blacklist", type="string", nullable=true)
+     *             @OA\Property(property="title", description="Name to show for the feed; cannot be empty.", type="string"),
+     *             @OA\Property(property="whitelist", description="Comma-separated keywords, case-insensitive, matched against item titles and descriptions; null removes the filter.", type="string", nullable=true),
+     *             @OA\Property(property="blacklist", description="Comma-separated keywords, case-insensitive, matched against item titles and descriptions; null removes the filter.", type="string", nullable=true)
      *         )
      *     ),
      *
@@ -425,7 +468,9 @@ class FeedController
     /**
      * @OA\Delete(
      *     path="/feeds/subscriptions/{feedSubscription}",
-     *     operationId="destroyFeedSubscription",
+     *     operationId="feedSubscriptionDestroy",
+     *     summary="Unsubscribe from a feed",
+     *     description="Removes the subscription; its items no longer appear in feedItemIndex.",
      *     tags={"Feeds"},
      *     security={{"sanctum": {}}},
      *
@@ -433,7 +478,7 @@ class FeedController
      *         name="feedSubscription",
      *         in="path",
      *         required=true,
-     *         description="Feed Subscription ID",
+     *         description="A subscription id (id) from feedSubscriptionIndex.",
      *
      *         @OA\Schema(type="string", format="uuid")
      *     ),

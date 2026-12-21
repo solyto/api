@@ -23,6 +23,7 @@ class CheckInTrackerController
      * @OA\Get(
      *     path="/check-in/trackers",
      *     operationId="checkInTrackerIndex",
+     *     description="Returns every tracker of the user, built-in ones (key set, e.g. mood) and own ones (key null), in display order, with enabled state and how many values each has.",
      *     summary="List the user's trackers, built-in and own, in their order",
      *     tags={"Check-in"},
      *     security={{"sanctum": {}}},
@@ -51,6 +52,7 @@ class CheckInTrackerController
      * @OA\Post(
      *     path="/check-in/trackers",
      *     operationId="checkInTrackerStore",
+     *     description="Creates an own tracker, e.g. Meditation as yes_no or Coffee as count; there is a per-user limit. Its values are set with checkInValuesSet.",
      *     summary="Create an own tracker",
      *     tags={"Check-in"},
      *     security={{"sanctum": {}}},
@@ -61,9 +63,9 @@ class CheckInTrackerController
      *         @OA\JsonContent(
      *             required={"name", "type"},
      *
-     *             @OA\Property(property="name", type="string", maxLength=50),
-     *             @OA\Property(property="type", type="string", enum={"scale", "yes_no", "count"}),
-     *             @OA\Property(property="icon", type="string", maxLength=64, nullable=true)
+     *             @OA\Property(property="name", description="Tracker name.", type="string", maxLength=50),
+     *             @OA\Property(property="type", description="scale (1-5), yes_no (done or not) or count (a number). The sport type is built-in only.", type="string", enum={"scale", "yes_no", "count"}),
+     *             @OA\Property(property="icon", description="Icon name from the app's icon set, lowercase letters, digits and dashes, e.g. coffee.", type="string", maxLength=64, nullable=true)
      *         )
      *     ),
      *
@@ -92,6 +94,7 @@ class CheckInTrackerController
      * @OA\Put(
      *     path="/check-in/trackers/order",
      *     operationId="checkInTrackerReorder",
+     *     description="Sets the display order of all trackers; the first id comes first.",
      *     summary="Set the order of all of the user's trackers",
      *     tags={"Check-in"},
      *     security={{"sanctum": {}}},
@@ -132,21 +135,22 @@ class CheckInTrackerController
      * @OA\Put(
      *     path="/check-in/trackers/{tracker}",
      *     operationId="checkInTrackerUpdate",
+     *     description="Changes only the fields sent. Built-in trackers keep their name and icon, so only enabled and scored change there.",
      *     summary="Update a tracker; built-in trackers only take enabled and scored",
      *     tags={"Check-in"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="tracker", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="tracker", description="A tracker id from checkInTrackerIndex.", in="path", required=true, @OA\Schema(type="integer")),
      *
      *     @OA\RequestBody(
      *         required=true,
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="name", type="string", maxLength=50),
-     *             @OA\Property(property="icon", type="string", maxLength=64, nullable=true),
-     *             @OA\Property(property="enabled", type="boolean"),
-     *             @OA\Property(property="scored", type="boolean")
+     *             @OA\Property(property="name", description="Tracker name; own trackers only.", type="string", maxLength=50),
+     *             @OA\Property(property="icon", description="Icon name, own trackers only.", type="string", maxLength=64, nullable=true),
+     *             @OA\Property(property="enabled", description="false hides the tracker from the daily check-in; its values are kept.", type="boolean"),
+     *             @OA\Property(property="scored", description="Whether its values count towards the day's score; scale trackers only.", type="boolean")
      *         )
      *     ),
      *
@@ -179,11 +183,12 @@ class CheckInTrackerController
      * @OA\Delete(
      *     path="/check-in/trackers/{tracker}",
      *     operationId="checkInTrackerDestroy",
+     *     description="Deletes one of the user's own trackers together with all its values, permanently. Built-in trackers cannot be deleted (422); disable them with checkInTrackerUpdate.",
      *     summary="Delete an own tracker with all its values; built-in trackers can only be disabled",
      *     tags={"Check-in"},
      *     security={{"sanctum": {}}},
      *
-     *     @OA\Parameter(name="tracker", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="tracker", description="A tracker id from checkInTrackerIndex.", in="path", required=true, @OA\Schema(type="integer")),
      *
      *     @OA\Response(response=200, description="Tracker deleted successfully", @OA\JsonContent(ref="#/components/schemas/SuccessResponse")),
      *     @OA\Response(response=403, description="Forbidden", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),

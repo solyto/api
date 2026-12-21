@@ -25,6 +25,8 @@ class DevRequestController
      * @OA\Get(
      *     path="/dev-requests",
      *     operationId="devRequestIndex",
+     *     summary="List feature requests and bug reports",
+     *     description="Returns every user's feature requests and bug reports to the solyto developers, highest vote score first, with their status. They are shared between all users.",
      *     tags={"Dev Requests"},
      *     security={{"sanctum":{}}},
      *
@@ -52,6 +54,8 @@ class DevRequestController
      * @OA\Get(
      *     path="/dev-requests/notice",
      *     operationId="devRequestNotice",
+     *     summary="Get the developers' notice",
+     *     description="Returns a short notice the developers show above the dev requests, or null.",
      *     tags={"Dev Requests"},
      *     security={{"sanctum":{}}},
      *
@@ -80,6 +84,8 @@ class DevRequestController
      * @OA\Post(
      *     path="/dev-requests",
      *     operationId="devRequestStore",
+     *     summary="Submit a feature request or bug report",
+     *     description="Sends a feature request or bug report to the solyto developers; every user can see it. Check devRequestIndex for an existing one first and vote on it instead.",
      *     tags={"Dev Requests"},
      *     security={{"sanctum":{}}},
      *
@@ -89,13 +95,13 @@ class DevRequestController
      *         @OA\JsonContent(
      *             required={"type", "title", "description"},
      *
-     *             @OA\Property(property="type", type="string", enum={"feature", "bug"}),
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="description", type="string", maxLength=65535),
+     *             @OA\Property(property="type", description="feature or bug.", type="string", enum={"feature", "bug"}),
+     *             @OA\Property(property="title", description="Short title.", type="string", maxLength=255),
+     *             @OA\Property(property="description", description="What is wanted or what went wrong.", type="string", maxLength=65535),
      *             @OA\Property(property="screenshot", type="string", maxLength=7000000, pattern="^data:image/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/]+=*$", nullable=true, description="PNG, JPEG, GIF or WebP image as a base64 data URI; the stored file extension follows the image content."),
      *             @OA\Property(property="screenshot_name", type="string", maxLength=255, nullable=true, description="Ignored; kept for older clients."),
-     *             @OA\Property(property="priority", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="url", type="string", maxLength=255, nullable=true)
+     *             @OA\Property(property="priority", description="How important it is to the user, 1 (low) to 5 (high).", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="url", description="The solyto page it is about.", type="string", maxLength=255, nullable=true)
      *         )
      *     ),
      *
@@ -128,11 +134,13 @@ class DevRequestController
      * @OA\Put(
      *     path="/dev-requests/{devRequest}",
      *     operationId="devRequestUpdate",
+     *     summary="Update a dev request (admins only)",
+     *     description="Changes a dev request's fields, including its status; only admins may call it (403 otherwise).",
      *     tags={"Dev Requests"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="devRequest",
+     *         name="devRequest", description="A dev request id from devRequestIndex.",
      *         in="path",
      *         required=true,
      *
@@ -144,14 +152,14 @@ class DevRequestController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="type", type="string", enum={"feature", "bug"}),
-     *             @OA\Property(property="status", type="string", enum={"backlog", "pending", "in-progress", "waiting-for-deployment", "waiting-for-user", "completed", "cancelled"}),
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="description", type="string"),
-     *             @OA\Property(property="screenshot", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="priority", type="integer", minimum=1, maximum=5, nullable=true),
-     *             @OA\Property(property="url", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="fixed_in_version", type="string", maxLength=20, pattern="^\d+(\.\d+)*$", nullable=true, example="1.2.0")
+     *             @OA\Property(property="type", description="feature or bug.", type="string", enum={"feature", "bug"}),
+     *             @OA\Property(property="status", description="Workflow status.", type="string", enum={"backlog", "pending", "in-progress", "waiting-for-deployment", "waiting-for-user", "completed", "cancelled"}),
+     *             @OA\Property(property="title", description="Short title.", type="string", maxLength=255),
+     *             @OA\Property(property="description", description="Full description.", type="string"),
+     *             @OA\Property(property="screenshot", description="Stored screenshot path; null removes it.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="priority", description="1 (low) to 5 (high).", type="integer", minimum=1, maximum=5, nullable=true),
+     *             @OA\Property(property="url", description="The solyto page it is about.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="fixed_in_version", description="The release that fixes it, e.g. 1.2.0.", type="string", maxLength=20, pattern="^\d+(\.\d+)*$", nullable=true, example="1.2.0")
      *         )
      *     ),
      *
@@ -183,11 +191,13 @@ class DevRequestController
      * @OA\Post(
      *     path="/dev-requests/{devRequest}/vote",
      *     operationId="devRequestVote",
+     *     summary="Vote on a dev request",
+     *     description="Sets the user's up or down vote on a dev request; null or the same vote again removes it.",
      *     tags={"Dev Requests"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="devRequest",
+     *         name="devRequest", description="A dev request id from devRequestIndex.",
      *         in="path",
      *         required=true,
      *
@@ -229,11 +239,13 @@ class DevRequestController
      * @OA\Get(
      *     path="/dev-requests/{devRequest}/comments",
      *     operationId="devRequestListComments",
+     *     summary="List comments on a dev request",
+     *     description="Returns the comments on a dev request, from all users and the developers.",
      *     tags={"Dev Requests"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="devRequest",
+     *         name="devRequest", description="A dev request id from devRequestIndex.",
      *         in="path",
      *         required=true,
      *
@@ -266,11 +278,13 @@ class DevRequestController
      * @OA\Post(
      *     path="/dev-requests/{devRequest}/comments",
      *     operationId="devRequestStoreComment",
+     *     summary="Comment on a dev request",
+     *     description="Adds a comment to a dev request, visible to all users.",
      *     tags={"Dev Requests"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="devRequest",
+     *         name="devRequest", description="A dev request id from devRequestIndex.",
      *         in="path",
      *         required=true,
      *
@@ -283,7 +297,7 @@ class DevRequestController
      *         @OA\JsonContent(
      *             required={"content"},
      *
-     *             @OA\Property(property="content", type="string")
+     *             @OA\Property(property="content", description="The comment text.", type="string")
      *         )
      *     ),
      *

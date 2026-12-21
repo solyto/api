@@ -26,6 +26,8 @@ class TimeTrackingEntryController
      * @OA\Get(
      *     path="/time-tracking/entries",
      *     operationId="timeTrackingEntryIndex",
+     *     summary="List time entries",
+     *     description="Returns all of the user's time entries with their project, newest start first; a running timer has stopped_at null. For totals over a date range use timeTrackingEntryStatistics.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -53,6 +55,8 @@ class TimeTrackingEntryController
      * @OA\Post(
      *     path="/time-tracking/entries",
      *     operationId="timeTrackingEntryStore",
+     *     summary="Log a finished time entry",
+     *     description="Records time already spent on a project, either with exact start and stop times or as a duration on a day (has_exact_times false). To time something live, use timeTrackingEntryStart and timeTrackingEntryStop.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -62,12 +66,12 @@ class TimeTrackingEntryController
      *         @OA\JsonContent(
      *             required={"started_at", "stopped_at", "duration_minutes", "project_id"},
      *
-     *             @OA\Property(property="description", type="string", maxLength=255, nullable=true),
-     *             @OA\Property(property="started_at", type="string", format="date-time", description="Day anchor when has_exact_times is false."),
-     *             @OA\Property(property="stopped_at", type="string", format="date-time", description="Informational when has_exact_times is false."),
-     *             @OA\Property(property="duration_minutes", type="integer", minimum=1, description="Authoritative value for duration-only entries."),
+     *             @OA\Property(property="description", description="What was done.", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="started_at", type="string", format="date-time", description="Start, YYYY-MM-DD HH:MM:SS; the day anchor when has_exact_times is false."),
+     *             @OA\Property(property="stopped_at", type="string", format="date-time", description="End, not before started_at; informational when has_exact_times is false."),
+     *             @OA\Property(property="duration_minutes", type="integer", minimum=1, description="Duration in minutes; the authoritative value, also for exact times."),
      *             @OA\Property(property="has_exact_times", type="boolean", description="False makes the entry duration-only; started_at's date then anchors it."),
-     *             @OA\Property(property="project_id", type="string", format="uuid")
+     *             @OA\Property(property="project_id", description="A project id from timeTrackingProjectIndex.", type="string", format="uuid")
      *         )
      *     ),
      *
@@ -105,11 +109,13 @@ class TimeTrackingEntryController
      * @OA\Put(
      *     path="/time-tracking/entries/{entry}",
      *     operationId="timeTrackingEntryUpdate",
+     *     summary="Update a time entry",
+     *     description="Changes only the fields sent; duration_minutes is not recalculated from the times, so send it too when changing them.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="entry",
+     *         name="entry", description="An entry id from timeTrackingEntryIndex.",
      *         in="path",
      *         required=true,
      *
@@ -121,12 +127,12 @@ class TimeTrackingEntryController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="description", type="string", maxLength=255, nullable=true),
+     *             @OA\Property(property="description", description="What was done.", type="string", maxLength=255, nullable=true),
      *             @OA\Property(property="started_at", type="string", format="date-time", description="Day anchor when has_exact_times is false."),
      *             @OA\Property(property="stopped_at", type="string", format="date-time", nullable=true, description="Informational when has_exact_times is false."),
      *             @OA\Property(property="duration_minutes", type="integer", minimum=0, description="Authoritative value for duration-only entries."),
      *             @OA\Property(property="has_exact_times", type="boolean", description="Set or clear the exact-times flag; false makes the entry duration-only."),
-     *             @OA\Property(property="project_id", type="string", format="uuid")
+     *             @OA\Property(property="project_id", description="A project id from timeTrackingProjectIndex.", type="string", format="uuid")
      *         )
      *     ),
      *
@@ -167,11 +173,13 @@ class TimeTrackingEntryController
      * @OA\Delete(
      *     path="/time-tracking/entries/{entry}",
      *     operationId="timeTrackingEntryDestroy",
+     *     summary="Delete a time entry",
+     *     description="Deletes a time entry (or a running timer) permanently.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="entry",
+     *         name="entry", description="An entry id from timeTrackingEntryIndex.",
      *         in="path",
      *         required=true,
      *
@@ -205,6 +213,8 @@ class TimeTrackingEntryController
      * @OA\Post(
      *     path="/time-tracking/entries/start",
      *     operationId="timeTrackingEntryStart",
+     *     summary="Start a timer",
+     *     description="Starts a running entry on a project at the current time. Only one timer can run per user (409); stop it with timeTrackingEntryStop.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -214,8 +224,8 @@ class TimeTrackingEntryController
      *         @OA\JsonContent(
      *             required={"project_id"},
      *
-     *             @OA\Property(property="project_id", type="string", format="uuid"),
-     *             @OA\Property(property="description", type="string", maxLength=255, nullable=true)
+     *             @OA\Property(property="project_id", description="A project id from timeTrackingProjectIndex.", type="string", format="uuid"),
+     *             @OA\Property(property="description", description="What is being worked on.", type="string", maxLength=255, nullable=true)
      *         )
      *     ),
      *
@@ -258,11 +268,13 @@ class TimeTrackingEntryController
      * @OA\Post(
      *     path="/time-tracking/entries/{entry}/stop",
      *     operationId="timeTrackingEntryStop",
+     *     summary="Stop a running timer",
+     *     description="Stops a running entry now and sets its duration (at least 1 minute). 409 if it is already stopped.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="entry",
+     *         name="entry", description="The id of the running entry (stopped_at null) from timeTrackingEntryIndex or timeTrackingEntryStart.",
      *         in="path",
      *         required=true,
      *
@@ -301,6 +313,8 @@ class TimeTrackingEntryController
      * @OA\Get(
      *     path="/time-tracking/entries/statistics",
      *     operationId="timeTrackingEntryStatistics",
+     *     summary="Total tracked time per project in a date range",
+     *     description="Sums the duration of finished entries that started between from and to (whole days), per project and in total, optionally only for projects in given categories.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -308,7 +322,7 @@ class TimeTrackingEntryController
      *         name="from",
      *         in="query",
      *         required=true,
-     *         description="Inclusive range start (day granularity, evaluated in the app timezone).",
+     *         description="First day, YYYY-MM-DD.",
      *
      *         @OA\Schema(type="string", format="date")
      *     ),
@@ -317,7 +331,7 @@ class TimeTrackingEntryController
      *         name="to",
      *         in="query",
      *         required=true,
-     *         description="Inclusive range end (day granularity, evaluated in the app timezone); running timers (stopped_at null) are excluded.",
+     *         description="Last day, YYYY-MM-DD, not before from; running timers are excluded.",
      *
      *         @OA\Schema(type="string", format="date")
      *     ),
@@ -326,7 +340,7 @@ class TimeTrackingEntryController
      *         name="category_id",
      *         in="query",
      *         required=false,
-     *         description="Restrict statistics to projects tagged with this category (optional).",
+     *         description="Only projects in this category, a category id from timeTrackingCategoryIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -335,7 +349,7 @@ class TimeTrackingEntryController
      *         name="category_ids",
      *         in="query",
      *         required=false,
-     *         description="Comma-separated category ids, e.g. 3,7. Restricts statistics to projects tagged with any of them (optional, combines with category_id).",
+     *         description="Comma-separated category ids from timeTrackingCategoryIndex, e.g. 3,7; only projects in any of them (combines with category_id).",
      *
      *         @OA\Schema(type="string", example="3,7")
      *     ),
@@ -347,7 +361,19 @@ class TimeTrackingEntryController
      *         @OA\JsonContent(
      *             allOf={@OA\Schema(ref="#/components/schemas/SuccessResponse")},
      *
-     *             @OA\Property(property="data", type="object")
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="object",
+     *                 @OA\Property(property="by_project", type="array", @OA\Items(
+     *                     @OA\Property(property="project_id", type="string", format="uuid"),
+     *                     @OA\Property(property="project_title", type="string"),
+     *                     @OA\Property(property="color", type="string", nullable=true),
+     *                     @OA\Property(property="total_minutes", type="integer")
+     *                 )),
+     *                 @OA\Property(property="total_minutes", type="integer"),
+     *                 @OA\Property(property="from", type="string", format="date"),
+     *                 @OA\Property(property="to", type="string", format="date")
+     *             )
      *         )
      *     ),
      *

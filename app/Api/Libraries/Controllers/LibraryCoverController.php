@@ -14,7 +14,7 @@ class LibraryCoverController
     /**
      * @OA\Get(
      *     path="/libraries/covers/{type}/{fileName}",
-     *     operationId="showLibraryCover",
+     *     operationId="libraryCoverShow",
      *     tags={"Libraries - Covers"},
      *     security={{"sanctum": {}}},
      *

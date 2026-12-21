@@ -21,7 +21,9 @@ class LibraryBookGenreController
     /**
      * @OA\Get(
      *     path="/libraries/books/genres",
-     *     operationId="listLibraryBookGenres",
+     *     operationId="libraryBookGenreIndex",
+     *     summary="List book genres",
+     *     description="Returns the genres the user created for books; assign them via the genres field of libraryBookStore and libraryBookUpdate.",
      *     tags={"Libraries - Books"},
      *     security={{"sanctum": {}}},
      *
@@ -50,7 +52,9 @@ class LibraryBookGenreController
     /**
      * @OA\Get(
      *     path="/libraries/books/genres/{genre}",
-     *     operationId="showLibraryBookGenre",
+     *     operationId="libraryBookGenreShow",
+     *     summary="Get a book genre",
+     *     description="Returns one genre.",
      *     tags={"Libraries - Books"},
      *     security={{"sanctum": {}}},
      *
@@ -58,7 +62,7 @@ class LibraryBookGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryBookGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -89,7 +93,9 @@ class LibraryBookGenreController
     /**
      * @OA\Post(
      *     path="/libraries/books/genres",
-     *     operationId="storeLibraryBookGenre",
+     *     operationId="libraryBookGenreStore",
+     *     summary="Create a book genre",
+     *     description="Creates a genre for books.",
      *     tags={"Libraries - Books"},
      *     security={{"sanctum": {}}},
      *
@@ -99,7 +105,7 @@ class LibraryBookGenreController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -128,7 +134,9 @@ class LibraryBookGenreController
     /**
      * @OA\Put(
      *     path="/libraries/books/genres/{genre}",
-     *     operationId="updateLibraryBookGenre",
+     *     operationId="libraryBookGenreUpdate",
+     *     summary="Rename a book genre",
+     *     description="Changes a genre's title.",
      *     tags={"Libraries - Books"},
      *     security={{"sanctum": {}}},
      *
@@ -136,7 +144,7 @@ class LibraryBookGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryBookGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -147,7 +155,7 @@ class LibraryBookGenreController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=50)
+     *             @OA\Property(property="title", description="Genre name.", type="string", maxLength=50)
      *         )
      *     ),
      *
@@ -179,7 +187,9 @@ class LibraryBookGenreController
     /**
      * @OA\Delete(
      *     path="/libraries/books/genres/{genre}",
-     *     operationId="destroyLibraryBookGenre",
+     *     operationId="libraryBookGenreDestroy",
+     *     summary="Delete a book genre",
+     *     description="Deletes a genre; the books keep existing and only lose the genre.",
      *     tags={"Libraries - Books"},
      *     security={{"sanctum": {}}},
      *
@@ -187,7 +197,7 @@ class LibraryBookGenreController
      *         name="genre",
      *         in="path",
      *         required=true,
-     *         description="Genre ID",
+     *         description="A genre id from libraryBookGenreIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),

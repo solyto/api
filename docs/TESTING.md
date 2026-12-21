@@ -22,7 +22,7 @@ it. The root `pest.php` is not loaded by Pest (it boots only
 
 | Suite (`phpunit.xml`) | Path | What lives there |
 | --- | --- | --- |
-| `Unit` | `tests/Unit/` | shared code: `ApiResponse`, enums, `DockerSecretHelper`, `UrlHelper`, DAV helpers, Pulse metrics, the OpenAPI drift test, the resource-schema drift test (`ResourceSchemaDriftTest`, rule 2.6), the client contract and migration compatibility tests (section 13) |
+| `Unit` | `tests/Unit/` | shared code: `ApiResponse`, enums, `DockerSecretHelper`, `UrlHelper`, DAV helpers, Pulse metrics, the OpenAPI drift, LLM audit and request-body drift tests, the resource-schema drift test (`ResourceSchemaDriftTest`, rule 2.6), the client contract and migration compatibility tests (section 13) |
 | `Feature` | `tests/Feature/` | **empty** (only `.gitkeep`); keep it empty — feature tests are co-located |
 | `Dav` | `app/Dav/Tests/` | DAV service, protocol, isolation, client fixtures (see [DAV tests](#dav-tests)) |
 | `Api` | `app/Api/*/Tests/` | the module tests: `<Module>ApiTest.php` (HTTP), `<Module>Test.php` (factories/models — legacy, see below), `*ServiceTest.php`, `JobTest.php`, `CommandTest.php` |
@@ -116,7 +116,28 @@ row here. The one custom expectation is `toBeEmail`.
   without a route not listed in the empty `OPENAPI_KNOWN_DRIFT`, or an
   `/api/v1` route without an operation not listed in
   `OPENAPI_UNDOCUMENTED_ROUTES`; a listed entry that no longer applies
-  fails too).
+  fails too). Its spec build (`buildOpenApiSpec()`, `openApiOperations()`)
+  lives in `tests/Pest.php` and runs once per process.
+- **`OpenApiLlmAuditTest`** checks what the MCP tools are generated from:
+  per operation a `summary` and `description`, a described path/query
+  parameter and JSON body field, a `data` schema on every 2xx JSON
+  response (or the bare `SuccessResponse` envelope when `data` is null),
+  exactly one tag and an `operationId` that starts with the tag's module
+  prefix (`OPENAPI_TAG_ID_PREFIXES`). Gaps are pinned per `operationId` in
+  `OPENAPI_LLM_GAPS`, compared exactly; it is empty. Operations the MCP
+  generator leaves out (`OPENAPI_MCP_EXCLUDED_TAGS`,
+  `OPENAPI_MCP_EXCLUDED_PATHS`, `x={"mcp": false}`, uploads and binary
+  responses) skip the description checks but not the tag and id checks. It
+  also fails on an exclusion that matches no operation, an `x-mcp` value
+  other than `false`, an undeclared tag, and an `operationId` named in a
+  description that does not exist.
+- **`OpenApiRequestBodyDriftTest`** (rule 2.6) compares each operation's
+  JSON `@OA\RequestBody` (or, for a `GET`, its query parameters) with the
+  `rules()` of the FormRequest type-hinted on the route's action: same
+  top-level keys (`<key>_confirmation` for a `confirmed` rule) and the same
+  `required` list. `rules()` runs on a bare request with an authenticated
+  user and no route; a request that needs more is listed in
+  `OPENAPI_REQUEST_DRIFT` with the reason, compared exactly.
 - **`ResourceSchemaDriftTest`** (rule 2.6) reads source statically and
   compares only top-level keys. It does not see nested keys, keys inside
   `merge()`/`mergeWhen()` or a nested array, non-literal keys

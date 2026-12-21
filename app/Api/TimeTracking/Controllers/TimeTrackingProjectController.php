@@ -22,6 +22,8 @@ class TimeTrackingProjectController
      * @OA\Get(
      *     path="/time-tracking/projects",
      *     operationId="timeTrackingProjectIndex",
+     *     summary="List time-tracking projects",
+     *     description="Returns the user's projects with their categories and all-time tracked minutes (total_duration). Every time entry belongs to one project.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -49,11 +51,13 @@ class TimeTrackingProjectController
      * @OA\Get(
      *     path="/time-tracking/projects/{project}",
      *     operationId="timeTrackingProjectShow",
+     *     summary="Get a time-tracking project",
+     *     description="Returns one project with its categories and all-time tracked minutes.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="project",
+     *         name="project", description="A project id from timeTrackingProjectIndex.",
      *         in="path",
      *         required=true,
      *
@@ -90,6 +94,8 @@ class TimeTrackingProjectController
      * @OA\Post(
      *     path="/time-tracking/projects",
      *     operationId="timeTrackingProjectStore",
+     *     summary="Create a time-tracking project",
+     *     description="Creates a project to track time on.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
@@ -99,10 +105,10 @@ class TimeTrackingProjectController
      *         @OA\JsonContent(
      *             required={"title"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="description", type="string", maxLength=1000, nullable=true),
-     *             @OA\Property(property="color", type="string", maxLength=7, nullable=true),
-     *             @OA\Property(property="category_ids", type="array", @OA\Items(type="integer"), nullable=true)
+     *             @OA\Property(property="title", description="Project name.", type="string", maxLength=255),
+     *             @OA\Property(property="description", description="Free-text description.", type="string", maxLength=1000, nullable=true),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF.", type="string", maxLength=7, nullable=true),
+     *             @OA\Property(property="category_ids", description="Category ids from timeTrackingCategoryIndex.", type="array", @OA\Items(type="integer"), nullable=true)
      *         )
      *     ),
      *
@@ -135,11 +141,13 @@ class TimeTrackingProjectController
      * @OA\Put(
      *     path="/time-tracking/projects/{project}",
      *     operationId="timeTrackingProjectUpdate",
+     *     summary="Update a time-tracking project",
+     *     description="Changes only the fields sent; category_ids replaces all of the project's categories.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="project",
+     *         name="project", description="A project id from timeTrackingProjectIndex.",
      *         in="path",
      *         required=true,
      *
@@ -151,10 +159,10 @@ class TimeTrackingProjectController
      *
      *         @OA\JsonContent(
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="description", type="string", maxLength=1000, nullable=true),
-     *             @OA\Property(property="color", type="string", maxLength=7, nullable=true),
-     *             @OA\Property(property="category_ids", type="array", @OA\Items(type="integer"), nullable=true)
+     *             @OA\Property(property="title", description="Project name.", type="string", maxLength=255),
+     *             @OA\Property(property="description", description="Free-text description.", type="string", maxLength=1000, nullable=true),
+     *             @OA\Property(property="color", description="Hex colour, e.g. #3366FF.", type="string", maxLength=7, nullable=true),
+     *             @OA\Property(property="category_ids", description="Category ids from timeTrackingCategoryIndex; replaces the project's categories, [] or null removes them.", type="array", @OA\Items(type="integer"), nullable=true)
      *         )
      *     ),
      *
@@ -189,11 +197,13 @@ class TimeTrackingProjectController
      * @OA\Delete(
      *     path="/time-tracking/projects/{project}",
      *     operationId="timeTrackingProjectDestroy",
+     *     summary="Delete a project and its time entries",
+     *     description="Deletes a project together with all its time entries, permanently.",
      *     tags={"Time Tracking"},
      *     security={{"sanctum":{}}},
      *
      *     @OA\Parameter(
-     *         name="project",
+     *         name="project", description="A project id from timeTrackingProjectIndex.",
      *         in="path",
      *         required=true,
      *

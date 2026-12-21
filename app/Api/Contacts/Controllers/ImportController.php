@@ -27,7 +27,8 @@ class ImportController
     /**
      * @OA\Post(
      *     path="/address-books/import",
-     *     operationId="startContactsImport",
+     *     operationId="contactImportStart",
+     *     x={"mcp": false},
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -71,7 +72,8 @@ class ImportController
     /**
      * @OA\Post(
      *     path="/address-books/import/select",
-     *     operationId="selectAddressBooksForImport",
+     *     operationId="contactImportSelect",
+     *     x={"mcp": false},
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -120,7 +122,7 @@ class ImportController
     /**
      * @OA\Post(
      *     path="/address-books/import/file",
-     *     operationId="startContactsFileImport",
+     *     operationId="contactImportFile",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *
@@ -186,7 +188,9 @@ class ImportController
     /**
      * @OA\Get(
      *     path="/address-books/import/state",
-     *     operationId="getContactsImportState",
+     *     operationId="contactImportState",
+     *     summary="Get the state of the running contact import",
+     *     description="Returns the progress of the user's contact import (from a CardDAV server or a .vcf file), started in the app.",
      *     tags={"Contacts"},
      *     security={{"sanctum": {}}},
      *

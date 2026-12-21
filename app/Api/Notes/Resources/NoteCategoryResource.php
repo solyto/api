@@ -12,13 +12,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *
  *     @OA\Property(property="id", type="integer"),
  *     @OA\Property(property="title", type="string"),
- *     @OA\Property(property="parent_id", type="integer", nullable=true),
- *     @OA\Property(property="sort_order", type="integer"),
- *     @OA\Property(property="is_system", type="boolean"),
- *     @OA\Property(property="is_hidden", type="boolean"),
+ *     @OA\Property(property="parent_id", type="integer", nullable=true, description="The parent category, null at the top level"),
+ *     @OA\Property(property="sort_order", type="integer", description="Position among its siblings"),
+ *     @OA\Property(property="is_system", type="boolean", description="true for the journal, which cannot be renamed or deleted"),
+ *     @OA\Property(property="is_hidden", type="boolean", description="Hidden by the user; its subcategories and notes are hidden too"),
  *     @OA\Property(property="created_at", type="string", format="date-time"),
  *     @OA\Property(property="updated_at", type="string", format="date-time"),
- *     @OA\Property(property="children", type="array", @OA\Items(ref="#/components/schemas/NoteCategory"), nullable=true)
+ *     @OA\Property(property="children", type="array", @OA\Items(ref="#/components/schemas/NoteCategory"), nullable=true, description="Subcategories, only in the tree lists")
  * )
  *
  * @mixin NoteCategory

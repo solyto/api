@@ -10,9 +10,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="Contact",
  *
- *     @OA\Property(property="uid", type="string"),
- *     @OA\Property(property="uri", type="string"),
- *     @OA\Property(property="address_book_id", type="integer"),
+ *     @OA\Property(property="uid", type="string", description="The vCard UID"),
+ *     @OA\Property(property="uri", type="string", description="The contact's address in its address book, used as contactUri"),
+ *     @OA\Property(property="address_book_id", type="integer", description="The contact's address book, used as addressBookId"),
  *     @OA\Property(property="address_book_color", type="string"),
  *     @OA\Property(property="full_name", type="string"),
  *     @OA\Property(property="first_name", type="string"),
@@ -20,8 +20,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     @OA\Property(property="middle_name", type="string"),
  *     @OA\Property(property="prefix", type="string"),
  *     @OA\Property(property="suffix", type="string"),
- *     @OA\Property(property="email", type="array", @OA\Items(type="string"), nullable=true),
- *     @OA\Property(property="phone", type="array", @OA\Items(type="string"), nullable=true),
+ *     @OA\Property(property="email", type="array", nullable=true, @OA\Items(type="object", @OA\Property(property="value", type="string"), @OA\Property(property="type", type="string", description="e.g. home, work, internet"))),
+ *     @OA\Property(property="phone", type="array", nullable=true, @OA\Items(type="object", @OA\Property(property="value", type="string"), @OA\Property(property="type", type="string", description="e.g. cell, home, work, voice"))),
  *     @OA\Property(property="groups", type="array", @OA\Items(type="string"), nullable=true),
  *     @OA\Property(property="organization", type="string", nullable=true),
  *     @OA\Property(property="note", type="string", nullable=true),
@@ -30,8 +30,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     @OA\Property(property="state", type="string", nullable=true),
  *     @OA\Property(property="postal_code", type="string", nullable=true),
  *     @OA\Property(property="country", type="string", nullable=true),
- *     @OA\Property(property="etag", type="string"),
- *     @OA\Property(property="has_photo", type="boolean")
+ *     @OA\Property(property="etag", type="string", description="Version of the contact card"),
+ *     @OA\Property(property="has_photo", type="boolean", description="Whether the contact has a photo; fetch it with contactPhotoIndex")
  * )
  *
  * @mixin ContactDTO

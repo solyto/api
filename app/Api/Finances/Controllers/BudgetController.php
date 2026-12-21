@@ -25,7 +25,9 @@ class BudgetController
     /**
      * @OA\Get(
      *     path="/finances/budget",
-     *     operationId="listBudgets",
+     *     operationId="budgetIndex",
+     *     summary="List budget items",
+     *     description="Returns the user's budget items (recurring incomes and expenses such as salary or rent) with tags, largest value first. Each value is an amount per interval; the history of each item is in budgetValueIndex.",
      *     tags={"Finances"},
      *     security={{"sanctum": {}}},
      *
@@ -54,7 +56,9 @@ class BudgetController
     /**
      * @OA\Get(
      *     path="/finances/budget/{budget}",
-     *     operationId="showBudget",
+     *     operationId="budgetShow",
+     *     summary="Get a budget item",
+     *     description="Returns one budget item with its tags.",
      *     tags={"Finances"},
      *     security={{"sanctum": {}}},
      *
@@ -62,7 +66,7 @@ class BudgetController
      *         name="budget",
      *         in="path",
      *         required=true,
-     *         description="Budget ID",
+     *         description="A budget item id from budgetIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -96,7 +100,9 @@ class BudgetController
     /**
      * @OA\Post(
      *     path="/finances/budget",
-     *     operationId="storeBudget",
+     *     operationId="budgetStore",
+     *     summary="Create a budget item",
+     *     description="Creates a recurring income or expense; value becomes its first history entry, dated today.",
      *     tags={"Finances"},
      *     security={{"sanctum": {}}},
      *
@@ -106,11 +112,11 @@ class BudgetController
      *         @OA\JsonContent(
      *             required={"title","type","value"},
      *
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="type", type="string", enum={"income","expense"}),
-     *             @OA\Property(property="interval", type="string", enum={"monthly","quarterly","yearly"}, default="monthly"),
-     *             @OA\Property(property="value", type="number"),
-     *             @OA\Property(property="tags", type="array", nullable=true, @OA\Items(type="integer"), description="IDs of the user's tags")
+     *             @OA\Property(property="title", description="Name, e.g. Rent.", type="string", maxLength=255),
+     *             @OA\Property(property="type", description="income or expense.", type="string", enum={"income","expense"}),
+     *             @OA\Property(property="interval", description="Period the amount refers to.", type="string", enum={"monthly","quarterly","yearly"}, default="monthly"),
+     *             @OA\Property(property="value", description="Amount per interval, positive, in the user's currency.", type="number"),
+     *             @OA\Property(property="tags", type="array", nullable=true, @OA\Items(type="integer"), description="Tag ids from tagIndex.")
      *         )
      *     ),
      *
@@ -143,7 +149,8 @@ class BudgetController
     /**
      * @OA\Put(
      *     path="/finances/budget/{budget}",
-     *     operationId="updateBudget",
+     *     operationId="budgetUpdate",
+     *     summary="Update a budget item",
      *     tags={"Finances"},
      *     description="Updates title, type, interval and tags. A given value is recorded as the item's value for today in its value history (replacing an existing value for today), and the item's current value is updated from that history.",
      *     security={{"sanctum": {}}},
@@ -152,7 +159,7 @@ class BudgetController
      *         name="budget",
      *         in="path",
      *         required=true,
-     *         description="Budget ID",
+     *         description="A budget item id from budgetIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -161,11 +168,11 @@ class BudgetController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             @OA\Property(property="title", type="string", maxLength=255),
-     *             @OA\Property(property="type", type="string", enum={"income","expense"}),
-     *             @OA\Property(property="interval", type="string", enum={"monthly","quarterly","yearly"}),
-     *             @OA\Property(property="value", type="number"),
-     *             @OA\Property(property="tags", type="array", nullable=true, @OA\Items(type="integer"), description="IDs of the user's tags; replaces the item's tags, [] or null removes them")
+     *             @OA\Property(property="title", description="Name.", type="string", maxLength=255),
+     *             @OA\Property(property="type", description="income or expense.", type="string", enum={"income","expense"}),
+     *             @OA\Property(property="interval", description="Period the amounts refer to; changing it reinterprets the whole history.", type="string", enum={"monthly","quarterly","yearly"}),
+     *             @OA\Property(property="value", description="Amount per interval, recorded as today's value.", type="number"),
+     *             @OA\Property(property="tags", type="array", nullable=true, @OA\Items(type="integer"), description="Tag ids from tagIndex; replaces the item's tags, [] or null removes them.")
      *         )
      *     ),
      *
@@ -200,7 +207,9 @@ class BudgetController
     /**
      * @OA\Delete(
      *     path="/finances/budget/{budget}",
-     *     operationId="destroyBudget",
+     *     operationId="budgetDestroy",
+     *     summary="Delete a budget item",
+     *     description="Deletes a budget item and its whole value history permanently.",
      *     tags={"Finances"},
      *     security={{"sanctum": {}}},
      *
@@ -208,7 +217,7 @@ class BudgetController
      *         name="budget",
      *         in="path",
      *         required=true,
-     *         description="Budget ID",
+     *         description="A budget item id from budgetIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -240,16 +249,17 @@ class BudgetController
     /**
      * @OA\Get(
      *     path="/finances/budget/{budget}/values",
-     *     operationId="listBudgetValues",
+     *     operationId="budgetValueIndex",
+     *     summary="List a budget item's value history",
+     *     description="Returns the value history of a budget item, ordered by date; the latest one is its current value.",
      *     tags={"Finances"},
-     *     description="Value history of a budget item, ordered by date.",
      *     security={{"sanctum": {}}},
      *
      *     @OA\Parameter(
      *         name="budget",
      *         in="path",
      *         required=true,
-     *         description="Budget ID",
+     *         description="A budget item id from budgetIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -283,7 +293,8 @@ class BudgetController
     /**
      * @OA\Post(
      *     path="/finances/budget/{budget}/values",
-     *     operationId="storeBudgetValue",
+     *     operationId="budgetValueStore",
+     *     summary="Record a budget item's value on a date",
      *     tags={"Finances"},
      *     description="Adds a value to the budget item's history. An item has at most one value per day: if it already has a value on the given date, that value is replaced. The item's current value is updated from the history.",
      *     security={{"sanctum": {}}},
@@ -292,7 +303,7 @@ class BudgetController
      *         name="budget",
      *         in="path",
      *         required=true,
-     *         description="Budget ID",
+     *         description="A budget item id from budgetIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -303,8 +314,8 @@ class BudgetController
      *         @OA\JsonContent(
      *             required={"value"},
      *
-     *             @OA\Property(property="value", type="number"),
-     *             @OA\Property(property="date", type="string", format="date", description="Date of the value (Y-m-d), defaults to today, must not be in the future")
+     *             @OA\Property(property="value", description="Amount per interval on that date.", type="number"),
+     *             @OA\Property(property="date", type="string", format="date", description="Date of the value (YYYY-MM-DD), defaults to today, must not be in the future.")
      *         )
      *     ),
      *
@@ -337,7 +348,8 @@ class BudgetController
     /**
      * @OA\Put(
      *     path="/finances/budget/{budget}/values/{value}",
-     *     operationId="updateBudgetValue",
+     *     operationId="budgetValueUpdate",
+     *     summary="Correct a recorded budget value",
      *     tags={"Finances"},
      *     description="Corrects the amount and/or the date of a single value. Moving a value to a date that already has a value of this item returns 422. The item's current value is updated from the history.",
      *     security={{"sanctum": {}}},
@@ -346,7 +358,7 @@ class BudgetController
      *         name="budget",
      *         in="path",
      *         required=true,
-     *         description="Budget ID",
+     *         description="A budget item id from budgetIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -355,7 +367,7 @@ class BudgetController
      *         name="value",
      *         in="path",
      *         required=true,
-     *         description="Budget Value ID",
+     *         description="A value id from budgetValueIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -364,8 +376,8 @@ class BudgetController
      *         required=true,
      *
      *         @OA\JsonContent(
-     *             @OA\Property(property="value", type="number"),
-     *             @OA\Property(property="date", type="string", format="date", description="Date of the value (Y-m-d), must not be in the future")
+     *             @OA\Property(property="value", description="Corrected amount.", type="number"),
+     *             @OA\Property(property="date", type="string", format="date", description="Corrected date (YYYY-MM-DD), must not be in the future.")
      *         )
      *     ),
      *
@@ -399,7 +411,8 @@ class BudgetController
     /**
      * @OA\Delete(
      *     path="/finances/budget/{budget}/values/{value}",
-     *     operationId="destroyBudgetValue",
+     *     operationId="budgetValueDestroy",
+     *     summary="Delete a recorded budget value",
      *     tags={"Finances"},
      *     description="Deletes a single value. The last remaining value of a budget item cannot be deleted (422). The item's current value is updated from the history.",
      *     security={{"sanctum": {}}},
@@ -408,7 +421,7 @@ class BudgetController
      *         name="budget",
      *         in="path",
      *         required=true,
-     *         description="Budget ID",
+     *         description="A budget item id from budgetIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),
@@ -417,7 +430,7 @@ class BudgetController
      *         name="value",
      *         in="path",
      *         required=true,
-     *         description="Budget Value ID",
+     *         description="A value id from budgetValueIndex.",
      *
      *         @OA\Schema(type="integer")
      *     ),

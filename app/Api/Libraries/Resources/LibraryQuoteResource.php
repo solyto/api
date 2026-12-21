@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="LibraryQuote",
  *
- *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="id", type="string", format="uuid"),
  *     @OA\Property(property="summary", type="string", nullable=true),
  *     @OA\Property(property="author", type="string", nullable=true),
  *     @OA\Property(property="quote", type="string"),
