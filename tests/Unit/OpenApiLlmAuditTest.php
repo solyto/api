@@ -1,5 +1,7 @@
 <?php
 
+use App\Mcp\Services\McpToolGenerator;
+
 // The spec is the documentation the MCP tools are generated from: a model picks an operation by its summary and
 // description and fills in its parameters from theirs. The audit lists, per operationId, what a model would miss.
 
@@ -44,25 +46,6 @@ const OPENAPI_TAG_ID_PREFIXES = [
     'Widgets' => ['widgets'],
 ];
 
-// What the MCP generator leaves out, mirrored from the list it will read from config/mcp.php (see the job notes in
-// docs/jobs/chrissy_openapi-spec-descriptive-enough-for-llms/implementation.md). Excluded operations skip the
-// description audit; their tags and operationIds are still checked.
-const OPENAPI_MCP_EXCLUDED_TAGS = [
-    'Auth', // login, tokens, passkeys, account deletion
-    'Users', // account, password, profile image, admin user list
-    'User Settings', // app preferences and onboarding
-    'Widgets', // phone widgets with their own tokens
-    'Telegram', // bot connection tokens
-    'Export', // full data export as a download
-    'Health',
-    'Plugins', // AI-provider keys and plugin configuration
-    'Integrations',
-];
-
-// Whole areas by `METHOD /path`, `*` matches anything. A single operation inside an exposed module is excluded with
-// `x={"mcp": false}` in its annotation instead.
-const OPENAPI_MCP_EXCLUDED_PATHS = [];
-
 // Every gap found in job chrissy (2026-12-21) is fixed. Stays empty: a new gap fails; list one only with a reason.
 const OPENAPI_LLM_GAPS = [];
 
@@ -103,38 +86,6 @@ function openApiOwnProperties(array $schema): array
     }
 
     return $properties;
-}
-
-/** @param  array<string, mixed>  $operation */
-function openApiIsExcludedFromMcp(string $method, string $path, array $operation): bool
-{
-    if (($operation['x-mcp'] ?? true) === false || array_intersect($operation['tags'] ?? [], OPENAPI_MCP_EXCLUDED_TAGS) !== []) {
-        return true;
-    }
-
-    foreach (OPENAPI_MCP_EXCLUDED_PATHS as $pattern) {
-        if (fnmatch($pattern, $method . ' ' . $path, FNM_NOESCAPE)) {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-/** @param  array<string, mixed>  $operation */
-function openApiIsSkippedByMcp(array $operation): bool
-{
-    if (isset($operation['requestBody']['content']['multipart/form-data'])) {
-        return true;
-    }
-
-    foreach ($operation['responses'] as $status => $response) {
-        if (str_starts_with((string) $status, '2') && isset($response['content']) && ! isset($response['content']['application/json'])) {
-            return true;
-        }
-    }
-
-    return false;
 }
 
 /**
@@ -210,12 +161,13 @@ function openApiDescriptionGaps(array $operation): array
 function openApiLlmGaps(): array
 {
     $gaps = [];
+    $generator = app(McpToolGenerator::class);
 
     foreach (openApiOperations() as $op) {
         $operation = $op['operation'];
         $found = openApiTagGaps($operation);
 
-        if (! openApiIsSkippedByMcp($operation) && ! openApiIsExcludedFromMcp($op['method'], $op['path'], $operation)) {
+        if (! $generator->isSkipped($operation) && ! $generator->isExcluded($op['method'], $op['path'], $operation)) {
             $found = [...$found, ...openApiDescriptionGaps($operation)];
         }
 
@@ -248,12 +200,12 @@ it('matches every MCP exclusion to an operation', function () {
     $operations = openApiOperations();
     $unmatched = [];
 
-    foreach (OPENAPI_MCP_EXCLUDED_TAGS as $tag) {
+    foreach (config('mcp.excluded_tags') as $tag) {
         if (! array_filter($operations, fn (array $op) => in_array($tag, $op['operation']['tags'] ?? [], true))) {
             $unmatched[] = $tag;
         }
     }
-    foreach (OPENAPI_MCP_EXCLUDED_PATHS as $pattern) {
+    foreach (config('mcp.excluded_paths') as $pattern) {
         if (! array_filter($operations, fn (array $op) => fnmatch($pattern, $op['method'] . ' ' . $op['path'], FNM_NOESCAPE))) {
             $unmatched[] = $pattern;
         }

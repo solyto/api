@@ -3,37 +3,22 @@
 use App\Api\Users\Models\User;
 use App\Mcp\Models\McpToken;
 use App\Mcp\Services\McpTokenService;
+use App\Mcp\Services\McpToolGenerator;
+use App\Mcp\Tools\OperationTool;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Laravel\Mcp\Server\McpServiceProvider as PackageServiceProvider;
 use Laravel\Mcp\Server\Middleware\AddWwwAuthenticateHeader;
-
-function mcpToken(User $user): string
-{
-    return app(McpTokenService::class)->issue($user)['token'];
-}
-
-function mcpRequest($test, ?string $token, string $method = 'tools/list')
-{
-    app('auth')->forgetGuards();
-
-    $headers = ['Accept' => 'application/json, text/event-stream'];
-    if ($token !== null) {
-        $headers['Authorization'] = 'Bearer ' . $token;
-    }
-
-    return $test->withHeaders($headers)->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => []]);
-}
 
 describe('MCP endpoint access', function () {
     it('lists the tools for an admin with an MCP token', function () {
         enableMcp();
 
         $response = mcpRequest($this, mcpToken(mcpAdmin()))->assertOk();
+        $generated = array_map(fn (OperationTool $tool) => $tool->name(), app(McpToolGenerator::class)->tools());
 
-        expect(collect($response->json('result.tools'))->pluck('name')->all())->toEqualCanonicalizing([
-            'list-todos', 'list-todo-tags-and-categories', 'create-todo', 'update-todo', 'search-notes', 'get-note', 'list-upcoming-events', 'search-contacts', 'list-dev-requests', 'get-dev-request', 'create-dev-request',
-        ]);
+        expect(collect($response->json('result.tools'))->pluck('name')->all())->toBe($generated)
+            ->and($response->json('result'))->not->toHaveKey('nextCursor');
     });
 
     it('lets a super admin in too', function () {
@@ -167,6 +152,18 @@ describe('app:mcp:token', function () {
         $token = mcpToken($admin);
 
         expect(McpToken::sole()->token_hash)->not->toBe($token)->toHaveLength(64);
+    });
+
+    it('issues full tokens by default', function () {
+        $this->artisan('app:mcp:token', ['email' => mcpAdmin()->email])->assertSuccessful();
+
+        expect(McpToken::sole()->read_only)->toBeFalse();
+    });
+
+    it('issues a read-only token with --read-only', function () {
+        $this->artisan('app:mcp:token', ['email' => mcpAdmin()->email, '--read-only' => true])->assertSuccessful();
+
+        expect(McpToken::sole()->read_only)->toBeTrue();
     });
 
     it('refuses non-admins', function () {

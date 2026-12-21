@@ -213,10 +213,11 @@ read through `App\Shared\Services\OpenApiSpecService`, which builds
 `storage/api-docs/api-docs.json` on first use when it is missing.
 
 The annotations are also the MCP server's tool definitions: the MCP
-generator (backlog: `generate-mcp-tools-from-openapi-spec`) turns each
+generator (`App\Mcp\Services\McpToolGenerator`) turns each
 exposed operation into a tool named after its `operationId` in snake_case,
 describes it with `summary` and `description`, and builds its input from the
-parameters and request body. A model that has never seen solyto picks and
+parameters and request body and its output from the response's `data`. A
+change to an annotation changes the tool; there is no MCP code to update. A model that has never seen solyto picks and
 calls operations from that text alone, so rules 2.7–2.10 write it for a
 model. `tests/Unit/OpenApiLlmAuditTest.php` and
 `tests/Unit/OpenApiRequestBodyDriftTest.php` check them.
@@ -409,9 +410,12 @@ contact and feed imports), push subscriptions and friend requests. Uploads
 and need no marking. A new operation that a model should not call gets
 `x={"mcp": false}` in the same commit; `x-mcp` is never `true`.
 
-Check: `OpenApiLlmAuditTest` mirrors the list in
-`OPENAPI_MCP_EXCLUDED_TAGS`/`OPENAPI_MCP_EXCLUDED_PATHS` and fails on an
-entry that matches no operation or an `x-mcp` value other than `false`.
+Check: `OpenApiLlmAuditTest` reads `mcp.excluded_tags`/`mcp.excluded_paths`
+and fails on an entry that matches no operation or an `x-mcp` value other
+than `false`; it uses the generator's own exclusion check, so the audit and
+the tools cannot disagree. `McpToolsSnapshotTest` pins the exposed tool
+names (`tests/Fixtures/mcp-tools.txt`), so every change in exposure shows in
+the diff.
 
 ## 3. Requests and validation
 
@@ -480,11 +484,8 @@ in the controller is the single place. Do not start a second one.
 `LoginRequest::authenticate()` (`app/Api/Users/Requests/LoginRequest.php:21-38`)
 runs `Auth::attempt` and the email-verification check — Laravel Breeze's
 pattern, the owner's code. Accepted as is (Decisions); new requests do not
-get methods beyond `rules()`, `attributes()`, `messages()`. One exception
-(owner decision, 2026-11-23): when an MCP tool must accept exactly what an
-endpoint accepts, the request exposes its rules as `public static function
-sharedRules(...)`, which both `rules()` and the tool use
-(`StoreTodoRequest`, `UpdateTodoRequest`, `StoreDevRequestRequest`).
+get methods beyond `rules()`, `attributes()`, `messages()`. MCP tool calls
+run through the routes, so they use the FormRequests as they are.
 
 Two older requests also have behaviour, not yet decided:
 `ChangePasswordRequest::withValidator()` (checks the current password,
@@ -948,8 +949,8 @@ Commands, Notifications, Enums, DTOs, Tests — each a sub-folder, only the
 ones the module needs (`Tags` has six folders, `Libraries` eleven; 21
 modules today). Cross-module code lives in `app/Shared/` (`Services`,
 `Helpers`, `Models`, `Enums`, `Exceptions`, `Notifications`, `Providers`).
-`app/Dav/` (SabreDAV server) and `app/Bots/` (Telegram) are peers, not
-modules. There is no `app/Http`, `app/Models`, `app/Console`.
+`app/Dav/` (SabreDAV server), `app/Bots/` (Telegram) and `app/Mcp/` (MCP
+server) are peers, not modules. There is no `app/Http`, `app/Models`, `app/Console`.
 
 Request flow: route → controller → FormRequest → service → model →
 resource → `ApiResponse`. Factories are co-located and wired with
@@ -1021,13 +1022,20 @@ Rules 9.1–9.4 give the shapes.
 A domain module imports another module's **models** when it needs a relation
 (`Todo` ↔ `Tag`, `CalendarEventTodo`), not another module's service.
 
-Entry points and aggregators — `app/Bots`, `app/Mcp` and the Widgets module
+Entry points and aggregators — `app/Bots` and the Widgets module
 (`app/Api/Widgets`) — call module services directly, like controllers do,
 and pass the `User` per call (rule 4.1). Each entry point is its own
 adapter; there is no shared gateway class with caller-specific methods.
 Logic that more than one caller needs lives in the owning module's service
 (`TimeTrackingService`, `TodoService`, `CheckInService`) or, when it spans
 modules, in a common `app/Shared` service such as `QuickAddService`.
+
+`app/Mcp` is not such an entry point: it exposes the REST API, with tools
+generated from the OpenAPI spec (section 2), and runs every tool call as an
+internal request through the route (`McpDispatcher`), so middleware,
+FormRequests, ownership checks and Resources apply as they do for the app.
+It holds no domain logic and calls no module service (Decisions,
+2026-12-21).
 
 Exception: a module built on another module's domain may use that module's
 service, in one direction only. Goal alerts are about goals, so
@@ -1251,10 +1259,24 @@ Check: `php artisan test tests/Unit/ClientContractTest.php`.
   needed (AI first). Modules may call plugin services; rule 12.8 only
   covers module-to-module calls (backlog: `user-plugins-storage`).
 - **Entry points call module services directly** (2026-11-21, owner
-  decision; job `remarkable_dissolve-the-integrationgateway`): the bot,
-  the MCP tools and the widgets each call the owning module's services, as
-  controllers do; the user-holding `IntegrationGateway` is dissolved. Domain
-  modules still don't call each other's services (rule 12.8).
+  decision; job `remarkable_dissolve-the-integrationgateway`): the bot and
+  the widgets each call the owning module's services, as controllers do;
+  the user-holding `IntegrationGateway` is dissolved. Domain modules still
+  don't call each other's services (rule 12.8). The MCP tools did too until
+  2026-12-21 (next entry).
+- **The MCP server exposes the REST API, generated from the spec**
+  (2026-12-21, owner decision; job
+  `testa_generate-the-mcp-tools-from-the-openapi-spec`): `app/Mcp` has one
+  tool per exposed operation, built at runtime from the OpenAPI spec
+  (`McpToolGenerator`), and runs each call as an internal request to the
+  route as the token's user (`McpDispatcher`). It holds no domain logic and
+  calls no module service; what to leave out is `config/mcp.php` and
+  `x={"mcp": false}` (rule 2.10). The hand-written tools and their
+  `sharedRules()` exception to rule 3.4 are gone. `app/Mcp` is a peer folder
+  (12.1); the endpoint lives in `routes/ai.php` (1.4) behind its own
+  admin-only tokens (`mcp_tokens`, `AuthenticateMcpToken`), not Sanctum;
+  a token can be read-only (`app:mcp:token --read-only`). The bot and the
+  widgets keep calling services (previous entry).
 - **OpenAPI annotations are checked, not just reviewed** (2026-12-21, job
   `chrissy_openapi-spec-descriptive-enough-for-llms`): once the spec drives
   the MCP tools, a body annotation that disagrees with its FormRequest is a

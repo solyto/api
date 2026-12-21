@@ -12,13 +12,14 @@ class McpTokenService
     private const int TOKEN_LENGTH = 64;
 
     /** @return array{token: string, model: McpToken} */
-    public function issue(User $user): array
+    public function issue(User $user, bool $readOnly = false): array
     {
         $token = Str::random(self::TOKEN_LENGTH);
 
         $model = McpToken::create([
             'user_id' => $user->id,
             'token_hash' => $this->hash($token),
+            'read_only' => $readOnly,
             'expires_at' => now()->addDays(config('mcp.token_expiry_days')),
         ]);
 

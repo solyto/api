@@ -10,7 +10,9 @@ use App\Dav\DTOs\CalendarDTO;
 use App\Dav\Factories\DavServerFactory;
 use App\Dav\Services\DavService;
 use App\Dav\Services\VCardPhotoProcessor;
+use App\Mcp\Services\McpTokenService;
 use App\Shared\Services\Images\ImageTransformationService;
+use App\Shared\Services\OpenApiSpecService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -245,10 +247,11 @@ function externalCalendar(User $user, FakeCalDavServer $server, string $name = '
 }
 
 // Loads laravel/mcp (which registers routes/ai.php) the way App\Mcp\Providers\McpServiceProvider does when
-// MCP_ENABLED is set.
+// MCP_ENABLED is set. The tools come from the spec of the annotations under test, not a storage/api-docs left over.
 function enableMcp(): void
 {
     config(['mcp.enabled' => true]);
+    app()->instance(OpenApiSpecService::class, Mockery::mock(OpenApiSpecService::class, ['spec' => buildOpenApiSpec()['spec']]));
 
     app()->register(McpServiceProvider::class);
     app('router')->getRoutes()->refreshNameLookups();
@@ -281,6 +284,29 @@ function storeDayEvents($test, User $user, string $timezone): void
 function mcpAdmin(): User
 {
     return User::factory()->admin()->create();
+}
+
+function mcpToken(User $user, bool $readOnly = false): string
+{
+    return app(McpTokenService::class)->issue($user, $readOnly)['token'];
+}
+
+function mcpRequest($test, ?string $token, string $method = 'tools/list', array $params = [])
+{
+    app('auth')->forgetGuards();
+
+    $headers = ['Accept' => 'application/json, text/event-stream'];
+    if ($token !== null) {
+        $headers['Authorization'] = 'Bearer ' . $token;
+    }
+
+    return $test->withHeaders($headers)->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => $method, 'params' => (object) $params]);
+}
+
+// The JSON-RPC result of a tools/call: structuredContent on success, isError and the error text otherwise.
+function mcpCall($test, string $token, string $tool, array $arguments = []): array
+{
+    return mcpRequest($test, $token, 'tools/call', ['name' => $tool, 'arguments' => (object) $arguments])->assertOk()->json('result');
 }
 
 function builtInTracker(User $user, string $key): CheckInTracker

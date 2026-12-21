@@ -27,7 +27,7 @@ it. The root `pest.php` is not loaded by Pest (it boots only
 | `Dav` | `app/Dav/Tests/` | DAV service, protocol, isolation, client fixtures (see [DAV tests](#dav-tests)) |
 | `Api` | `app/Api/*/Tests/` | the module tests: `<Module>ApiTest.php` (HTTP), `<Module>Test.php` (factories/models — legacy, see below), `*ServiceTest.php`, `JobTest.php`, `CommandTest.php` |
 | `Bots` | `app/Bots/Tests/` | bot state machine and commands |
-| `Mcp` | `app/Mcp/Tests/` | the MCP endpoint and its tools |
+| `Mcp` | `app/Mcp/Tests/` | the MCP endpoint and tokens, the tool generator (against small spec fixtures and the real spec), tool calls through the routes (`McpDispatcherTest`) and the snapshot of the exposed tool names (`McpToolsSnapshotTest`, `tests/Fixtures/mcp-tools.txt`) |
 | `Plugins` | `app/Plugins/Tests/`, `app/Plugins/*/Tests/` | the plugin framework and each plugin |
 
 Fixtures: `tests/Fixtures/` (feeds and pages for the feed reader and
@@ -82,7 +82,7 @@ ask for it.
 | `storeEvent($this, $user, $payload)`, `storeDayEvents($this, $user, $timezone)` | events through the API in the user's default calendar; `storeDayEvents` is today's timed, all-day and recurring event plus one tomorrow |
 | `builtInTracker($user, $key)`, `ownTracker($user, $type)` | check-in trackers |
 | `feedItems('<item>…</item>', …)` | real SimplePie items from RSS `<item>` snippets, for feed sync and subscribe tests |
-| `enableMcp()`, `mcpAdmin()` | MCP tests: load `laravel/mcp` as `MCP_ENABLED` does; an admin (MCP is admin-only) |
+| `enableMcp()`, `mcpAdmin()`, `mcpToken($user, $readOnly)`, `mcpRequest($this, $token, $method, $params)`, `mcpCall($this, $token, $tool, $arguments)` | MCP tests: load `laravel/mcp` as `MCP_ENABLED` does, with the tools generated from `buildOpenApiSpec()`; an admin (MCP is admin-only); an MCP token; a JSON-RPC request to `/mcp`; a `tools/call` returning its `result` (`structuredContent`, or `isError` and the error text) |
 | `davUser()`, `davRequest()`, `davXpath()`, `davPropfindBody()`, `davIcs()`, `davVcard()`, `davVcard4()`, `davSeriesWithOverride()`, `externalCalendar()` | DAV protocol tests, see [DAV tests](#dav-tests) |
 | `photoProcessorSpy()` | binds a `VCardPhotoProcessor` that records each card it gets (`->cards`) and returns it unchanged; for "goes through the photo processor" and for cards whose photo the no-op image double would rewrite (vCard 4 data URIs) |
 
@@ -125,9 +125,9 @@ row here. The one custom expectation is `toBeEmail`.
   exactly one tag and an `operationId` that starts with the tag's module
   prefix (`OPENAPI_TAG_ID_PREFIXES`). Gaps are pinned per `operationId` in
   `OPENAPI_LLM_GAPS`, compared exactly; it is empty. Operations the MCP
-  generator leaves out (`OPENAPI_MCP_EXCLUDED_TAGS`,
-  `OPENAPI_MCP_EXCLUDED_PATHS`, `x={"mcp": false}`, uploads and binary
-  responses) skip the description checks but not the tag and id checks. It
+  generator leaves out (`mcp.excluded_tags`, `mcp.excluded_paths` in
+  `config/mcp.php`, `x={"mcp": false}`, uploads and binary responses, all
+  decided by `McpToolGenerator` itself) skip the description checks but not the tag and id checks. It
   also fails on an exclusion that matches no operation, an `x-mcp` value
   other than `false`, an undeclared tag, and an `operationId` named in a
   description that does not exist.

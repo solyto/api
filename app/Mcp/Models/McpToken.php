@@ -13,11 +13,13 @@ class McpToken extends Model
     protected $fillable = [
         'user_id',
         'token_hash',
+        'read_only',
         'expires_at',
         'last_used_at',
     ];
 
     protected $casts = [
+        'read_only' => 'boolean',
         'expires_at' => 'datetime',
         'last_used_at' => 'datetime',
     ];

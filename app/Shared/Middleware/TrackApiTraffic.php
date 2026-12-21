@@ -15,12 +15,15 @@ use Symfony\Component\HttpFoundation\Response;
 // Observe only: counts requests per user and alerts the admins, never blocks.
 class TrackApiTraffic
 {
+    // Set on the internal request an MCP tool call makes; the /mcp request around it was already counted.
+    public const string ALREADY_COUNTED = 'track_api_traffic.already_counted';
+
     private const int WINDOW_SECONDS = 60;
 
     public function handle(Request $request, Closure $next): Response
     {
         $userId = $request->user()?->getAuthIdentifier();
-        if ($userId === null) {
+        if ($userId === null || $request->attributes->getBoolean(self::ALREADY_COUNTED)) {
             return $next($request);
         }
 
