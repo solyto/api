@@ -258,6 +258,11 @@ class McpToolGenerator
             }
         }
 
+        // Boolean columns without a boolean cast come back as 0/1, and the REST contract keeps them that way.
+        if ($lenient && in_array('boolean', (array) ($schema['type'] ?? []), true)) {
+            $schema['type'] = array_values(array_unique([...(array) $schema['type'], 'integer']));
+        }
+
         return $schema;
     }
 

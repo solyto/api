@@ -182,6 +182,18 @@ describe('McpToolGenerator', function () {
         ]]);
     });
 
+    it('accepts 0 and 1 for booleans in the output schema, but not in the input schema', function () {
+        $tool = generateTools(['/things' => ['post' => generatorOperation('thingStore', [
+            'requestBody' => ['content' => ['application/json' => ['schema' => ['type' => 'object', 'properties' => [
+                'done' => ['type' => 'boolean', 'description' => 'Done.'],
+            ]]]]],
+            'responses' => generatorData(['type' => 'object', 'properties' => ['done' => ['type' => 'boolean']]]),
+        ])]])['thing_store']->toArray();
+
+        expect($tool['outputSchema']['properties']['data']['properties']['done'])->toBe(['type' => ['boolean', 'null', 'integer']])
+            ->and($tool['inputSchema']['properties']['done']['type'])->toBe('boolean');
+    });
+
     it('declares null data for a bare envelope and no output schema without a JSON response', function () {
         $tools = generateTools([
             '/things/{thing}' => ['delete' => generatorOperation('thingDestroy')],

@@ -3,6 +3,8 @@
 use App\Api\DevRequests\Models\DevRequest;
 use App\Api\Notes\Models\Note;
 use App\Api\Todos\Models\Todo;
+use App\Api\Todos\Models\TodoCategory;
+use App\Api\Todos\Models\TodoSubtask;
 use App\Api\Todos\Services\TodoService;
 use App\Mcp\Middleware\AuthenticateMcpToken;
 use App\Mcp\Services\McpDispatcher;
@@ -29,6 +31,24 @@ describe('MCP tool calls', function () {
             ->and($result['structuredContent'])->not->toHaveKeys(['success', 'message', 'timestamp'])
             ->and(collect($result['structuredContent']['data'])->pluck('title')->all())->toBe(['Buy milk'])
             ->and(json_decode($result['content'][0]['text'], true))->toBe($result['structuredContent']);
+    });
+
+    it('returns a todo with category and subtasks in a shape its output schema allows', function () {
+        $admin = mcpAdmin();
+        $token = mcpToken($admin);
+        $category = TodoCategory::factory()->create(['user_id' => $admin->id]);
+        $todo = Todo::factory()->forUser($admin)->create(['is_completed' => false, 'category_id' => $category->id]);
+        TodoSubtask::factory()->create(['todo_id' => $todo->id, 'is_completed' => false]);
+
+        $schema = collect(mcpRequest($this, $token)->json('result.tools'))->firstWhere('name', 'todo_index')['outputSchema'];
+        $item = $schema['properties']['data']['items']['properties'];
+        $result = mcpCall($this, $token, 'todo_index');
+        $returned = $result['structuredContent']['data'][0];
+
+        expect($result['isError'])->toBeFalse()
+            ->and($returned['category']['id'])->toBe($category->id)
+            ->and($item['category'])->toHaveKey('anyOf')->not->toHaveKey('oneOf')
+            ->and($item['subtasks']['items']['properties']['is_completed']['type'])->toContain(get_debug_type($returned['subtasks'][0]['is_completed']) === 'int' ? 'integer' : 'boolean');
     });
 
     it('creates through the route as the token\'s user', function () {
