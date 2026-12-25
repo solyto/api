@@ -51,6 +51,12 @@ describe('MCP tool calls', function () {
             ->and($item['subtasks']['items']['properties']['is_completed']['type'])->toContain(get_debug_type($returned['subtasks'][0]['is_completed']) === 'int' ? 'integer' : 'boolean');
     });
 
+    it('types the event id as an integer in the calendar event output schema, as the API returns it', function () {
+        $schema = collect(mcpRequest($this, mcpToken(mcpAdmin()))->json('result.tools'))->firstWhere('name', 'calendar_event_upcoming')['outputSchema'];
+
+        expect($schema['properties']['data']['items']['properties']['id']['type'])->toContain('integer')->not->toContain('string');
+    });
+
     it('creates through the route as the token\'s user', function () {
         $admin = mcpAdmin();
 

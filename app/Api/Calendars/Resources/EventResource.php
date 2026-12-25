@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="Event",
  *
- *     @OA\Property(property="id", type="string", description="The event id, used by the attachment operations (eventId)"),
+ *     @OA\Property(property="id", type="integer", description="The event id, used by the attachment operations (eventId)"),
  *     @OA\Property(property="uri", type="string", description="The event's address in its calendar, used as eventUri to update or delete it"),
  *     @OA\Property(property="title", type="string"),
  *     @OA\Property(property="description", type="string", nullable=true),
