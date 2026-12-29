@@ -135,7 +135,7 @@ class ImportController
      *             @OA\Schema(
      *                 required={"file"},
      *
-     *                 @OA\Property(property="file", type="string", format="binary", description="vCard file (.vcf), at most 25 MB and 10000 contacts"),
+     *                 @OA\Property(property="file", type="string", format="binary", description="vCard file (.vcf, .vcard) or a contacts CSV export from Google Contacts or Outlook (.csv), at most 25 MB and 10000 contacts"),
      *                 @OA\Property(property="address_book_id", type="integer", nullable=true, description="Own address book to import into; without it a new address book is created"),
      *                 @OA\Property(property="name", type="string", maxLength=255, nullable=true, description="New address book only; defaults to the file name"),
      *                 @OA\Property(property="color", type="string", pattern="^#[0-9A-Fa-f]{6}$", nullable=true, description="New address book only", example="#0088CC")
@@ -159,7 +159,7 @@ class ImportController
      *     @OA\Response(response=409, description="A contacts import is already running", @OA\JsonContent(ref="#/components/schemas/ErrorResponse")),
      *     @OA\Response(
      *         response=422,
-     *         description="Validation error (ValidationErrorResponse), or the file has no contacts or more than 10000 (ErrorResponse)",
+     *         description="Validation error (ValidationErrorResponse), or the file has no contacts, more than 10000, or is a CSV file that is not a Google or Outlook contacts export (ErrorResponse)",
      *
      *         @OA\JsonContent(oneOf={@OA\Schema(ref="#/components/schemas/ValidationErrorResponse"), @OA\Schema(ref="#/components/schemas/ErrorResponse")})
      *     ),

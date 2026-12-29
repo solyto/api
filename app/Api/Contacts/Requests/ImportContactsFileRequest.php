@@ -11,7 +11,7 @@ class ImportContactsFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => 'required|file|max:'.self::MAX_FILE_KILOBYTES.'|extensions:vcf,vcard',
+            'file' => 'required|file|max:'.self::MAX_FILE_KILOBYTES.'|extensions:vcf,vcard,csv',
             'address_book_id' => 'nullable|integer|prohibits:name,color',
             'name' => 'nullable|string|max:255',
             'color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',

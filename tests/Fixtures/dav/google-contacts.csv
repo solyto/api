@@ -1,0 +1,5 @@
+First Name,Middle Name,Last Name,Phonetic First Name,Name Prefix,Name Suffix,Nickname,File As,Organization Name,Organization Title,Organization Department,Birthday,Notes,Photo,Labels,E-mail 1 - Label,E-mail 1 - Value,E-mail 2 - Label,E-mail 2 - Value,Phone 1 - Label,Phone 1 - Value,Phone 2 - Label,Phone 2 - Value,Address 1 - Label,Address 1 - Formatted,Address 1 - Street,Address 1 - City,Address 1 - PO Box,Address 1 - Region,Address 1 - Postal Code,Address 1 - Country,Address 1 - Extended Address,Website 1 - Label,Website 1 - Value
+Priya,,Raman,,Dr.,,Pri,,Acme GmbH,Engineer,R&D,1985-04-12,"Met at the conference,
+likes tea",,* myContacts,* Work,priya@acme.example,Home,priya@home.example,Mobile,+49 151 1234567 ::: +49 151 7654321,Work,+49 30 1234567,Home,"Hauptstr. 1, 10115 Berlin",Hauptstr. 1,Berlin,,BE,10115,Germany,,,https://priya.example
+,,,,,,,,,,,,,,* myContacts,,,,,,,,,,,,,,,,,,,
+Sam,,O'Neil,,,,,,,,,--07-03,,,* myContacts,,sam@example.com,,,,,,,,,,,,,,,,,

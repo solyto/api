@@ -12,12 +12,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @OA\Schema(
  *     schema="UserSettings",
  *
- *     @OA\Property(property="language", type="string", enum={"en","de","fr","es","it","ru"}),
+ *     @OA\Property(property="language", type="string", enum={"en","de","fr","es","it","ru","pl"}),
  *     @OA\Property(property="timezone", type="string"),
  *     @OA\Property(property="date_format", type="string"),
  *     @OA\Property(property="time_format", type="string"),
  *     @OA\Property(property="week_start", type="string", enum={"monday","sunday"}),
- *     @OA\Property(property="currency", type="string", enum={"EUR","USD","GBP","CHF","CAD","AUD","RUB"}),
+ *     @OA\Property(property="currency", type="string", enum={"EUR","USD","GBP","CHF","CAD","AUD","RUB","INR"}),
  *     @OA\Property(property="navigation", type="string", nullable=true, description="Client-owned JSON string as sent to PUT /users/me/settings/navigation (current {visible, desktop, mobile} or legacy flat format); null orders mean the client default. Clients below 1.1.0 (by X-Client-Version, none counts as below) get only the flat visibility."),
  *     @OA\Property(property="first_visit", type="boolean"),
  *     @OA\Property(property="journal_enabled", type="boolean"),

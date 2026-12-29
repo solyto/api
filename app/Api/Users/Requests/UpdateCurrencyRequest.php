@@ -9,7 +9,7 @@ class UpdateCurrencyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'currency' => 'required|string|in:EUR,USD,GBP,CHF,CAD,AUD,RUB',
+            'currency' => 'required|string|in:EUR,USD,GBP,CHF,CAD,AUD,RUB,INR',
         ];
     }
 }

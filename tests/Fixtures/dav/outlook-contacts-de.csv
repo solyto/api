@@ -1,0 +1,4 @@
+"Anrede";"Vorname";"Weitere Vornamen";"Nachname";"Suffix";"Firma";"Abteilung";"Position";"Straße geschäftlich";"Ort geschäftlich";"Region geschäftlich";"Postleitzahl geschäftlich";"Land/Region geschäftlich";"Straße privat";"Ort privat";"Bundesland/Kanton privat";"Postleitzahl privat";"Land/Region privat";"Telefon geschäftlich";"Telefon privat";"Mobiltelefon";"Geburtstag";"E-Mail-Adresse";"E-Mail-Typ";"E-Mail 2: Adresse";"Notizen"
+"Herr";"Jürgen";"";"Müller";"";"Bäckerei Müller";"";"Inhaber";"Königstraße 3";"Stuttgart";"BW";"70173";"Deutschland";"";"";"";"";"";"0711 123456";"";"0170 9876543";"17.05.1980";"juergen@baeckerei.example";"SMTP";"";"Lieferung immer Dienstag; Größe M"
+"";"";"";"";"";"";"";"";"";"";"";"";"";"";"";"";"";"";"";"";"";"0.0.00";"";"";"";""
+"Frau";"Zoë";"";"Weiß";"";"";"";"";"";"";"";"";"";"Lindenallee 7";"Köln";"NRW";"50667";"Deutschland";"";"0221 555123";"";"";"zoe@example.de";"SMTP";"";""

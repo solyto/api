@@ -51,7 +51,7 @@ class AuthController
      *             @OA\Property(property="email", type="string", format="email", maxLength=255),
      *             @OA\Property(property="password", type="string"),
      *             @OA\Property(property="password_confirmation", type="string"),
-     *             @OA\Property(property="language", type="string", enum={"en","de","fr","es","it","ru"}),
+     *             @OA\Property(property="language", type="string", enum={"en","de","fr","es","it","ru","pl"}),
      *             @OA\Property(property="platform", type="string", enum={"web","mobile","desktop"}, nullable=true, description="Client platform the verification email links to; defaults to web.")
      *         )
      *     ),

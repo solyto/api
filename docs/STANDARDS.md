@@ -1053,7 +1053,7 @@ What gets a test and how: `docs/TESTING.md`.
 ### 12.10 Localisation
 
 User-facing copy (notifications, mails, bot replies) comes from
-`resources/lang/{en,de,fr,es,it,ru}` through `__()` / the `SolytoMessage` enum
+`resources/lang/{en,de,fr,es,it,ru,pl}` through `__()` / the `SolytoMessage` enum
 (rule 9.4). API `message` strings in the envelope are English and are not
 translated (Decisions).
 

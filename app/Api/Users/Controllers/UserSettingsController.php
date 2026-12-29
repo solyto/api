@@ -84,7 +84,7 @@ class UserSettingsController
      *         @OA\JsonContent(
      *             required={"language"},
      *
-     *             @OA\Property(property="language", type="string")
+     *             @OA\Property(property="language", type="string", enum={"en","de","fr","es","it","ru","pl"})
      *         )
      *     ),
      *
@@ -97,7 +97,9 @@ class UserSettingsController
      *
      *             @OA\Property(property="data", nullable=true)
      *         )
-     *     )
+     *     ),
+     *
+     *     @OA\Response(response=422, description="Validation error", @OA\JsonContent(ref="#/components/schemas/ValidationErrorResponse"))
      * )
      */
     public function updateLanguage(UpdateLanguageRequest $request): JsonResponse
@@ -269,7 +271,7 @@ class UserSettingsController
      *         @OA\JsonContent(
      *             required={"currency"},
      *
-     *             @OA\Property(property="currency", type="string", enum={"EUR","USD","GBP","CHF","CAD","AUD","RUB"})
+     *             @OA\Property(property="currency", type="string", enum={"EUR","USD","GBP","CHF","CAD","AUD","RUB","INR"})
      *         )
      *     ),
      *

@@ -4,6 +4,7 @@ use App\Api\Contacts\Jobs\ImportContactsFile;
 use App\Api\Export\Services\ContactExportService;
 use App\Api\Users\Models\User;
 use App\Dav\DTOs\AddressBookImportDTO;
+use App\Dav\Helpers\ContactCsvHelper;
 use App\Dav\Exceptions\ImportFileException;
 use App\Dav\Services\ContactImport;
 use App\Dav\Services\DavService;
@@ -174,7 +175,7 @@ describe('Contacts file import validation', function () {
         expect($response->json('errors'))->toHaveKey($field);
     })->with([
         'no file' => [['file' => ''], 'file'],
-        'not a vcf' => [['file' => UploadedFile::fake()->createWithContent('friends.csv', "name\nJane")], 'file'],
+        'not a vcf or csv' => [['file' => UploadedFile::fake()->createWithContent('friends.txt', "name\nJane")], 'file'],
         'over 25 MB' => [['file' => UploadedFile::fake()->create('friends.vcf', 25601)], 'file'],
         'address book and name' => [['address_book_id' => 1, 'name' => 'Friends'], 'address_book_id'],
         'address book and color' => [['address_book_id' => 1, 'color' => '#FF0000'], 'address_book_id'],
@@ -404,6 +405,101 @@ describe('Contacts file import from other apps', function () {
             ->and(davXpath($response)->evaluate('count(//card:address-data)'))->toBe(3.0)
             ->and(davXpath($response)->evaluate('string(//d:multistatus)'))->toContain('FN:Jürgen Müller');
     });
+});
+
+describe('Contacts file import from CSV', function () {
+    it('imports a Google Contacts CSV export', function () {
+        $user = makeUser();
+
+        importVcf($this, $user, vcfFixture('google-contacts.csv'))->assertStatus(200);
+
+        $cards = cardsByName(addressBookNamed($this, $user, 'google-contacts')['id']);
+        expect(array_keys($cards))->toEqualCanonicalizing(['Dr. Priya Raman', 'Sam O\'Neil'])
+            ->and(contactsImportState($this, $user))->toMatchArray(['contacts_count' => 2, 'contacts_done' => 2, 'contacts_skipped' => 0]);
+
+        $priya = Reader::read($cards['Dr. Priya Raman']);
+        expect($priya->N->getParts())->toBe(['Raman', 'Priya', '', 'Dr.', ''])
+            ->and(array_map('strval', iterator_to_array($priya->EMAIL)))->toBe(['priya@acme.example', 'priya@home.example'])
+            ->and((string) $priya->EMAIL[0]['TYPE'])->toBe('work')
+            ->and(array_map('strval', iterator_to_array($priya->TEL)))->toBe(['+49 151 1234567', '+49 151 7654321', '+49 30 1234567'])
+            ->and((string) $priya->TEL[0]['TYPE'])->toBe('cell')
+            ->and($priya->ADR->getParts())->toBe(['', '', 'Hauptstr. 1', 'Berlin', 'BE', '10115', 'Germany'])
+            ->and($priya->ORG->getParts())->toBe(['Acme GmbH', 'R&D'])
+            ->and((string) $priya->TITLE)->toBe('Engineer')
+            ->and((string) $priya->NICKNAME)->toBe('Pri')
+            ->and((string) $priya->BDAY)->toBe('1985-04-12')
+            ->and((string) $priya->NOTE)->toBe("Met at the conference,\nlikes tea")
+            ->and((string) $priya->URL)->toBe('https://priya.example');
+        expect((string) Reader::read($cards['Sam O\'Neil'])->BDAY)->toBe('--0703');
+    });
+
+    it('imports an English Outlook CSV export', function () {
+        $user = makeUser();
+
+        importVcf($this, $user, vcfFixture('outlook-contacts-en.csv'))->assertStatus(200);
+
+        $cards = cardsByName(addressBookNamed($this, $user, 'outlook-contacts-en')['id']);
+        expect(array_keys($cards))->toEqualCanonicalizing(['Mr. John Q. Smith Jr.', 'Ana García']);
+
+        $john = Reader::read($cards['Mr. John Q. Smith Jr.']);
+        expect($john->N->getParts())->toBe(['Smith', 'John', 'Q.', 'Mr.', 'Jr.'])
+            ->and(array_map('strval', iterator_to_array($john->EMAIL)))->toBe(['john@contoso.example', 'john.smith@home.example'])
+            ->and(array_map('strval', iterator_to_array($john->TEL)))->toBe(['+1 206 555 0199', '+1 206 555 0100', '+1 206 555 0123'])
+            ->and((string) $john->TEL[0]['TYPE'])->toBe('work,fax')
+            ->and($john->ADR->getParts())->toBe(['', '', '1 Main St', 'Seattle', 'WA', '98101', 'United States'])
+            ->and((string) $john->ADR['TYPE'])->toBe('work')
+            ->and($john->ORG->getParts())->toBe(['Contoso Ltd.', 'Sales'])
+            ->and((string) $john->TITLE)->toBe('Account Manager')
+            ->and((string) $john->BDAY)->toBe('1980-05-17')
+            ->and((string) $john->NOTE)->toBe('VIP customer');
+
+        $ana = Reader::read($cards['Ana García']);
+        expect($ana->BDAY)->toBeNull()
+            ->and((string) $ana->ADR['TYPE'])->toBe('home');
+    });
+
+    it('imports a German Outlook CSV export with semicolons in Windows-1252', function () {
+        $user = makeUser();
+
+        importVcf($this, $user, vcfFixture('outlook-contacts-de.csv'))->assertStatus(200);
+
+        $cards = cardsByName(addressBookNamed($this, $user, 'outlook-contacts-de')['id']);
+        expect(array_keys($cards))->toEqualCanonicalizing(['Herr Jürgen Müller', 'Frau Zoë Weiß'])
+            ->and(contactsImportState($this, $user)['contacts_count'])->toBe(2);
+
+        $juergen = Reader::read($cards['Herr Jürgen Müller']);
+        expect($juergen->ADR->getParts())->toBe(['', '', 'Königstraße 3', 'Stuttgart', 'BW', '70173', 'Deutschland'])
+            ->and($juergen->ORG->getParts())->toBe(['Bäckerei Müller', ''])
+            ->and((string) $juergen->TITLE)->toBe('Inhaber')
+            ->and(array_map('strval', iterator_to_array($juergen->TEL)))->toBe(['0711 123456', '0170 9876543'])
+            ->and((string) $juergen->BDAY)->toBe('1980-05-17')
+            ->and((string) $juergen->NOTE)->toBe('Lieferung immer Dienstag; Größe M');
+    });
+
+    it('reads a UTF-16 export with a byte order mark', function () {
+        $user = makeUser();
+        $csv = "\xFF\xFE".mb_convert_encoding("First Name,Last Name,E-mail Address\r\nZoë,Weiß,zoe@example.de\r\n", 'UTF-16LE', 'UTF-8');
+
+        importVcf($this, $user, UploadedFile::fake()->createWithContent('friends.csv', $csv))->assertStatus(200);
+
+        expect(array_keys(cardsByName(addressBookNamed($this, $user, 'friends')['id'])))->toBe(['Zoë Weiß']);
+    });
+
+    it('rejects a CSV file that is not a contacts export', function (string $content, string $message) {
+        $user = makeUser();
+
+        $response = importVcf($this, $user, UploadedFile::fake()->createWithContent('contacts.csv', $content));
+
+        expectApiError($response, 422);
+        expect($response->json('errors'))->toBeNull()
+            ->and($response->json('message'))->toBe($message)
+            ->and(Storage::disk('local')->allFiles())->toBe([]);
+    })->with([
+        'empty' => ['', ContactCsvHelper::UNREADABLE_MESSAGE],
+        'unknown columns' => ["Product,Price\r\nTea,3.50\r\n", ContactCsvHelper::UNREADABLE_MESSAGE],
+        'binary' => ["\x89PNG\r\n\x1a\n\x00\x00 binary", ContactCsvHelper::UNREADABLE_MESSAGE],
+        'only empty rows' => ["First Name,Last Name\r\n,\r\n,\r\n", 'This file contains no contacts.'],
+    ]);
 });
 
 describe('Contacts file import while another import runs', function () {

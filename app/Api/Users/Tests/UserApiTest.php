@@ -404,6 +404,18 @@ describe('User settings endpoints', function () {
         expect($user->fresh()->settings->language)->toBe('de');
     });
 
+    it('rejects an unsupported language', function () {
+        $user = makeUser();
+        $user->settings()->update(['language' => 'de']);
+
+        $response = $this->actingAs($user, 'sanctum')->putJson('/api/v1/users/me/settings/language', ['language' => 'xyz']);
+
+        expectApiError($response, 422);
+        $response->assertJsonValidationErrors('language');
+
+        expect($user->fresh()->settings->language)->toBe('de');
+    });
+
     it('updates timezone', function () {
         $user = makeUser();
 
@@ -497,6 +509,16 @@ describe('User settings endpoints', function () {
             ->assertStatus(200);
 
         expect($user->fresh()->settings->currency)->toBe('USD');
+    });
+
+    it('accepts inr as a currency', function () {
+        $user = makeUser();
+
+        $this->actingAs($user, 'sanctum')
+            ->putJson('/api/v1/users/me/settings/currency', ['currency' => 'INR'])
+            ->assertStatus(200);
+
+        expect($user->fresh()->settings->currency)->toBe('INR');
     });
 
     it('rejects an invalid currency', function () {

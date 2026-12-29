@@ -9,6 +9,7 @@ use App\Dav\DTOs\AddressBookImportDTO;
 use App\Dav\Exceptions\ImportConflictException;
 use App\Dav\Exceptions\ImportException;
 use App\Dav\Exceptions\ImportFileException;
+use App\Dav\Helpers\ContactCsvHelper;
 use App\Dav\Helpers\VCardHelper;
 use App\Shared\Services\UserCacheService;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -234,6 +235,11 @@ class ContactImport
     public function startFile(User $user, UploadedFile $file, ?AddressBookDTO $target, ?string $name, ?string $color): AddressBookImportDTO
     {
         $content = (string) $file->get();
+
+        if (strtolower($file->getClientOriginalExtension()) === 'csv') {
+            $content = (new ContactCsvHelper())->toVCards($content);
+        }
+
         $count = iterator_count($this->splitFile($content));
 
         $dto = new AddressBookImportDTO();

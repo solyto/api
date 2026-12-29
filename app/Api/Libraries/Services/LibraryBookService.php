@@ -7,6 +7,7 @@ use App\Api\Libraries\DTOs\BookReleaseDTO;
 use App\Api\Libraries\DTOs\SearchResultsDTO;
 use App\Api\Libraries\Enums\LibraryRecommendationEnum;
 use App\Api\Libraries\Enums\LibraryTypeEnum;
+use App\Api\Libraries\Jobs\PruneBookReleases;
 use App\Api\Libraries\Enums\BookServiceEnum;
 use App\Api\Libraries\Models\LibraryBook;
 use App\Api\Libraries\Models\LibraryBookGenre;
@@ -79,6 +80,9 @@ class LibraryBookService
 
     public function update(LibraryBook $book, array $data): LibraryBook
     {
+        $oldName = LibraryReleases::firstName($book->author);
+        $wasFavorite = $book->rating >= 4;
+
         if (!empty($data['cover_path'])) {
             $save = $this->coverService->saveCover($book->user_id, $data['cover_path'], LibraryTypeEnum::BOOK);
             if ($save) {
@@ -100,15 +104,41 @@ class LibraryBookService
 
         $this->cache->forget([self::CACHE_KEY, $book->user_id]);
 
+        if ($wasFavorite && ($book->rating < 4 || LibraryReleases::firstName($book->author) !== $oldName)) {
+            PruneBookReleases::dispatch($book->user_id, $oldName);
+        }
+
         return $book;
     }
 
     public function destroy(LibraryBook $book): void
     {
         $userId = $book->user_id;
+        $name = LibraryReleases::firstName($book->author);
         $book->delete();
 
         $this->cache->forget([self::CACHE_KEY, $userId]);
+
+        PruneBookReleases::dispatch($userId, $name);
+    }
+
+    public function pruneReleases(string $userId, string $author): void
+    {
+        if (in_array($author, $this->libraryReleases->favoriteBookAuthors($userId), true)) {
+            return;
+        }
+
+        $releases = $this->cache->get([self::CACHE_KEY_RELEASES, $userId]);
+
+        if ($releases === null) {
+            return;
+        }
+
+        $remaining = array_values(array_filter($releases, fn (BookReleaseDTO $release) => $release->getAuthor() !== $author));
+
+        if (count($remaining) !== count($releases)) {
+            $this->cache->store([self::CACHE_KEY_RELEASES, $userId], self::CACHE_TTL_RELEASES, $remaining);
+        }
     }
 
     public function recommend(User $user, LibraryRecommendationEnum $type): ?array

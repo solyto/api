@@ -38,18 +38,9 @@ class LibraryReleases
 
     private function getDeezerMusicReleases(User $user): array
     {
-        $favorites = LibraryMusic::forUser($user->id)->where('rating', '>=', 4)->get();
-        $artists = [];
+        $artists = $this->favoriteMusicArtists($user->id);
         $artistIds = [];
         $releases = [];
-
-        foreach ($favorites as $favorite) {
-            $artist = Str::contains($favorite->artist, ',') ? explode(',', $favorite->artist)[0] : $favorite->artist;
-
-            if (! in_array($artist, $artists)) {
-                $artists[] = $artist;
-            }
-        }
 
         foreach ($this->deezerService->searchManyArtists($artists) as $key => $search) {
             if ($search) {
@@ -139,17 +130,8 @@ class LibraryReleases
 
     public function getBookReleases(User $user): array
     {
-        $favorites = LibraryBook::forUser($user->id)->where('rating', '>=', 4)->get();
-        $authors = [];
+        $authors = $this->favoriteBookAuthors($user->id);
         $releases = [];
-
-        foreach ($favorites as $favorite) {
-            $author = Str::contains($favorite->author, ',') ? explode(',', $favorite->author)[0] : $favorite->author;
-
-            if (! in_array($author, $authors)) {
-                $authors[] = $author;
-            }
-        }
 
         $releasesByAuthor = $this->hardcoverService->getNewReleasesForAuthors($authors);
 
@@ -179,6 +161,33 @@ class LibraryReleases
         usort($releases, fn ($a, $b) => $b->getReleaseDate()->timestamp <=> $a->getReleaseDate()->timestamp);
 
         return $releases;
+    }
+
+    // Releases are looked up for the first name of each 4★+ entry; pruning on delete uses the same rule.
+    /** @return array<int, string> */
+    public function favoriteBookAuthors(string $userId): array
+    {
+        return $this->firstNames(LibraryBook::forUser($userId)->where('rating', '>=', 4)->pluck('author')->all());
+    }
+
+    /** @return array<int, string> */
+    public function favoriteMusicArtists(string $userId): array
+    {
+        return $this->firstNames(LibraryMusic::forUser($userId)->where('rating', '>=', 4)->pluck('artist')->all());
+    }
+
+    public static function firstName(string $names): string
+    {
+        return Str::contains($names, ',') ? explode(',', $names)[0] : $names;
+    }
+
+    /**
+     * @param  array<int, string>  $names
+     * @return array<int, string>
+     */
+    private function firstNames(array $names): array
+    {
+        return array_values(array_unique(array_map(fn (string $name) => self::firstName($name), $names)));
     }
 
     public function getMovieReleases(User $user): array
